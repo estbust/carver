@@ -19,8 +19,8 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="styles/tokens.css?v=20261129j" />
-    <link rel="stylesheet" href="styles/main.css?v=20261129j" />
+    <link rel="stylesheet" href="styles/tokens.css?v=20261129k" />
+    <link rel="stylesheet" href="styles/main.css?v=20261129k" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">
@@ -1296,7 +1296,7 @@
                     </span>
                   </a>
 
-                  <div class="contact-method-item">
+                  <a class="contact-method-item" href="#location">
                     <span class="soft-icon-badge" aria-hidden="true">
                       <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
@@ -1306,10 +1306,10 @@
                     <span>
                       <span class="contact-method-label" data-i18n="contact.locationLabel">Location</span>
                       <span class="contact-method-value" data-i18n="contact.locationValue">
-                        Fairfield, Connecticut (In-Person &amp; Virtual)
+                        Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825 (In-Person &amp; Virtual)
                       </span>
                     </span>
-                  </div>
+                  </a>
                 </div>
               </div>
 
@@ -1707,6 +1707,99 @@
           </div>
         </div>
       </section>
+
+      <!-- ==================================================================
+           Section 11: Office Location & Google Maps
+           ================================================================== -->
+      <section class="section surface-tint" id="location">
+        <div class="container">
+          <div class="location-grid reveal">
+            <div class="location-info">
+              <p class="eyebrow" data-i18n="location.eyebrow">OFFICE LOCATION</p>
+              <h2 class="h2-section">
+                <span data-i18n="location.titleStart">Visit our calm,</span>
+                <em data-i18n="location.titleAccent">Fairfield office.</em>
+              </h2>
+              <p class="body-copy" data-i18n="location.body">
+                In-person psychological evaluations are held in a quiet, private setting at Riverview Plaza in Fairfield. Secure telehealth appointments are also available for clients located anywhere in Connecticut.
+              </p>
+
+              <div class="location-details">
+                <div class="location-detail-item">
+                  <span class="soft-icon-badge" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                      <circle cx="12" cy="10" r="3" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="location-detail-label" data-i18n="location.addressLabel">Address</span>
+                    <span class="location-detail-value">Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825, USA</span>
+                  </div>
+                </div>
+
+                <div class="location-detail-item">
+                  <span class="soft-icon-badge" aria-hidden="true">
+                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                      <line x1="16" x2="16" y1="2" y2="6" />
+                      <line x1="8" x2="8" y1="2" y2="6" />
+                      <line x1="3" x2="21" y1="10" y2="10" />
+                    </svg>
+                  </span>
+                  <div>
+                    <span class="location-detail-label" data-i18n="location.appointmentsLabel">Sessions</span>
+                    <span class="location-detail-value" data-i18n="location.appointmentsValue">
+                      In-Person by Appointment · Telehealth (CT)
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="location-actions">
+                <a
+                  class="btn btn-primary"
+                  href="https://www.google.com/maps/search/?api=1&query=Riverview+Plaza%2C+501+Kings+Hwy+E%2C+Fairfield%2C+CT+06825%2C+USA"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                    <polyline points="15 3 21 3 21 9" />
+                    <line x1="10" x2="21" y1="14" y2="3" />
+                  </svg>
+                  <span data-i18n="location.directionsBtn">Open in Google Maps</span>
+                </a>
+                <a class="btn btn-secondary" href="#contact" data-i18n="location.bookBtn">
+                  Schedule Consultation
+                </a>
+              </div>
+            </div>
+
+            <div class="location-map-card">
+              <div class="location-map-frame">
+                <iframe
+                  class="location-map-iframe"
+                  title="Carver Pathways Evaluations office location on Google Maps — Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825, USA"
+                  data-i18n-aria-label="location.mapAriaLabel"
+                  aria-label="Google Map showing Carver Pathways Evaluations at Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825, USA"
+                  src="https://maps.google.com/maps?q=Riverview%20Plaza%2C%20501%20Kings%20Hwy%20E%2C%20Fairfield%2C%20CT%2006825%2C%20USA&t=&z=15&ie=UTF8&iwloc=&output=embed"
+                  loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"
+                  allowfullscreen
+                ></iframe>
+              </div>
+              <div class="location-map-caption">
+                <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span data-i18n="location.caption">Riverview Plaza · 501 Kings Hwy E, Fairfield, CT 06825, USA</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
     <!-- ====================================================================
@@ -1754,6 +1847,7 @@
               <li><a class="footer-link" href="#our-team" data-i18n="nav.ourTeam">Our Team</a></li>
               <li><a class="footer-link" href="#faq" data-i18n="nav.faq">FAQ</a></li>
               <li><a class="footer-link" href="#contact" data-i18n="nav.cta">Free Consultation</a></li>
+              <li><a class="footer-link" href="#location" data-i18n="location.navLabel">Office Location</a></li>
             </ul>
           </div>
 
@@ -1797,6 +1891,11 @@
               <li>
                 <a class="footer-link" href="mailto:mickicarver@carverpathways.com">
                   mickicarver@carverpathways.com
+                </a>
+              </li>
+              <li>
+                <a class="footer-link" href="#location" data-i18n="footer.address">
+                  Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825
                 </a>
               </li>
               <li>
@@ -1871,6 +1970,6 @@
       </div>
     </div>
 
-    <script type="module" src="scripts/main.js?v=20261129j"></script>
+    <script type="module" src="scripts/main.js?v=20261129k"></script>
   </body>
 </html>

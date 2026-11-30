@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261129j", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261129j", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261129k", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129k", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129k", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129k", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129k", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261129j"));
-      assert.ok(html.includes("styles/main.css?v=20261129j"));
-      assert.ok(html.includes("scripts/main.js?v=20261129j"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261129j"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261129j"));
+      assert.ok(html.includes("styles/tokens.css?v=20261129k"));
+      assert.ok(html.includes("styles/main.css?v=20261129k"));
+      assert.ok(html.includes("scripts/main.js?v=20261129k"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261129k"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261129k"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -616,7 +616,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.match(mainCss, /font-size:\s*16px/);
     });
 
-    it("has all 10 sections, zero placeholders/e-commerce artifacts, zero duplicate IDs, and valid ARIA/label targets", () => {
+    it("has all 11 sections, zero placeholders/e-commerce artifacts, zero duplicate IDs, and valid ARIA/label targets", () => {
       for (const id of [
         "top",
         "why-it-matters",
@@ -626,6 +626,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         "our-team",
         "faq",
         "contact",
+        "location",
       ]) {
         assert.ok(html.includes(`id="${id}"`), `Missing section #${id}`);
       }
@@ -1055,6 +1056,44 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.ok(initEvalFn.includes(`event.key === "Home"`) && initEvalFn.includes(`event.key === "End"`));
       assert.ok(initEvalFn.includes(`document.querySelectorAll("[data-jump-eval]")`));
       assert.ok(initEvalFn.includes("activateEvaluation(evalKey);"));
+    });
+    it("verifies Section 11 (#location) placement, .surface-tint CSS, Google Maps embed <iframe>, and external Maps link", () => {
+      const contactIdx = html.indexOf(`id="contact"`);
+      const locationIdx = html.indexOf(`id="location"`);
+      const footerIdx = html.indexOf(`<footer class="site-footer"`);
+      assert.ok(contactIdx !== -1 && locationIdx !== -1 && footerIdx !== -1);
+      assert.ok(contactIdx < locationIdx && locationIdx < footerIdx, "#location must be placed after #contact and before <footer>");
+
+      const locationMatch = html.match(/<section[^>]*id="location"[\s\S]*?<\/section>/);
+      assert.ok(locationMatch, "Missing #location section");
+      const locationHtml = locationMatch[0];
+
+      assert.match(locationHtml, /<section[^>]*class="[^"]*\bsurface-tint\b[^"]*"[^>]*id="location"/);
+      assert.match(mainCss, /\.surface-parchment,\s*\.surface-tint\s*\{\s*background-color:\s*var\(--bg-surface\);\s*\}/);
+
+      assert.ok(locationHtml.includes("Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825, USA"));
+      assert.ok(html.includes("Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825"));
+
+      const iframeMatch = locationHtml.match(/<iframe\b[^>]*>/);
+      assert.ok(iframeMatch, "Missing Google Maps <iframe> in #location");
+      const iframeTag = iframeMatch[0];
+      assert.ok(iframeTag.includes("Riverview%20Plaza"));
+      assert.ok(iframeTag.includes("501%20Kings%20Hwy%20E"));
+      assert.ok(iframeTag.includes("06825"));
+      assert.ok(iframeTag.includes("output=embed"));
+      assert.match(iframeTag, /loading="lazy"/);
+      assert.match(iframeTag, /title="[^"]+"/);
+      assert.match(iframeTag, /data-i18n-aria-label="location\.mapAriaLabel"/);
+      assert.match(iframeTag, /referrerpolicy="no-referrer-when-downgrade"/);
+
+      const mapsLinkMatch = locationHtml.match(/<a[^>]*https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Riverview\+Plaza%2C\+501\+Kings\+Hwy\+E%2C\+Fairfield%2C\+CT\+06825%2C\+USA[^>]*>/);
+      assert.ok(mapsLinkMatch, "Missing exact external Google Maps link in #location");
+      assert.match(mapsLinkMatch[0], /target="_blank"/);
+      assert.match(mapsLinkMatch[0], /rel="noopener noreferrer"/);
+
+      assert.match(mainCss, /\.location-grid\s*\{/);
+      assert.match(mainCss, /\.location-map-card\s*\{/);
+      assert.match(mainCss, /\.location-map-iframe\s*\{/);
     });
   });
 
