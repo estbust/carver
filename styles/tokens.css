@@ -70,8 +70,8 @@
 
   /* Layout & Spacing */
   --container-max: 1280px;
-  --header-height: 118px;
-  --header-height-mobile: 88px;
+  --header-height: 146px;
+  --header-height-mobile: 100px;
   --section-py-mobile: 72px;
   --section-py-desktop: 112px;
 

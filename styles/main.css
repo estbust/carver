@@ -461,10 +461,10 @@ h4 {
 }
 
 .site-header .brand-badge {
-  width: 72px;
-  height: 72px;
+  width: 84px;
+  height: 84px;
   padding: 0;
-  border-radius: 12px;
+  border-radius: 14px;
   box-shadow: 0 2px 10px rgba(28, 36, 34, 0.08);
 }
 
@@ -477,17 +477,19 @@ h4 {
 
 @media (min-width: 768px) {
   .site-header .brand-badge {
-    width: 96px;
-    height: 96px;
+    width: 116px;
+    height: 116px;
     padding: 0;
-    border-radius: 14px;
+    border-radius: 16px;
   }
 }
 
 @media (min-width: 1024px) {
   .site-header .brand-badge {
-    width: 104px;
-    height: 104px;
+    width: 132px;
+    height: 132px;
+    padding: 0;
+    border-radius: 16px;
   }
 }
 
@@ -825,15 +827,15 @@ h4 {
    ========================================================================== */
 .hero-section {
   position: relative;
-  padding-top: 32px;
+  padding-top: 24px;
   padding-bottom: 64px;
   overflow: hidden;
 }
 
 @media (min-width: 900px) {
   .hero-section {
-    padding-top: 44px;
-    padding-bottom: 88px;
+    padding-top: 32px;
+    padding-bottom: 84px;
   }
 }
 
@@ -2289,6 +2291,25 @@ a.contact-method-item:hover {
     grid-template-columns: 1.4fr 1fr 1fr 1.15fr;
     gap: 40px;
   }
+}
+
+.site-footer .brand-badge {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+
+@media (min-width: 480px) {
+  .site-footer .brand-badge {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+  }
+}
+
+.site-footer .brand-badge img {
+  object-fit: contain;
+  border-radius: 0;
 }
 
 .footer-brand-name {
