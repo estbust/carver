@@ -7,13 +7,13 @@
 import {
   submitAttorneyReferral,
   submitConsultation,
-} from "./api-client.js?v=20261129h";
+} from "./api-client.js?v=20261129i";
 import {
   SUPPORTED_LANGUAGES,
   applyTranslations,
   getCurrentLanguage,
   getTranslation,
-} from "./i18n.js?v=20261129h";
+} from "./i18n.js?v=20261129i";
 
 const LANG_STORAGE_KEY = "carver_pathways_lang";
 const FOCUSABLE_SELECTOR =
@@ -57,7 +57,7 @@ function setLanguage(langCode) {
   if (clientLangSelect && !clientLanguageManuallyEdited) {
     clientLangSelect.value = activeLang;
   }
-  syncAllOtherLanguageVisibility();
+  syncAllConditionalFormFields();
   refreshVisibleFormFeedback();
 }
 
@@ -463,6 +463,7 @@ function resetSubmissionForm(formElement, statusBox) {
   }
   updateCharCounters();
   syncAllOtherLanguageVisibility();
+  syncClientDeadlineVisibility();
 }
 
 function clearFormErrors(form) {
@@ -745,13 +746,63 @@ const LANGUAGE_OTHER_BINDINGS = [
   ["contactAttLang", "contactAttLangOtherWrap"],
 ];
 
+function clearHiddenFieldState(wrapperEl) {
+  if (!wrapperEl) return;
+  const input = wrapperEl.querySelector("input, select, textarea");
+  if (!input) return;
+
+  input.value = "";
+  input.removeAttribute("aria-invalid");
+
+  const form = wrapperEl.closest("form");
+  const fieldName = input.getAttribute("name");
+  if (!form || !fieldName) return;
+
+  const errorEl = form.querySelector(`[data-error-for="${fieldName}"]`);
+  if (errorEl) errorEl.textContent = "";
+
+  if (form.id && formFeedbackState.has(form.id)) {
+    const state = formFeedbackState.get(form.id);
+    if (state.errorResult) {
+      if (state.errorResult.fieldErrors) {
+        delete state.errorResult.fieldErrors[fieldName];
+      }
+      if (state.errorResult.fieldErrorCodes) {
+        delete state.errorResult.fieldErrorCodes[fieldName];
+      }
+    }
+  }
+}
+
 function syncAllOtherLanguageVisibility() {
   LANGUAGE_OTHER_BINDINGS.forEach(([selectId, wrapId]) => {
     const langSelect = document.getElementById(selectId);
     const otherField = document.getElementById(wrapId);
     if (!langSelect || !otherField) return;
-    otherField.hidden = langSelect.value !== "other";
+    const isHidden = langSelect.value !== "other";
+    otherField.hidden = isHidden;
+    if (isHidden) {
+      clearHiddenFieldState(otherField);
+    }
   });
+}
+
+function syncClientDeadlineVisibility() {
+  const urgencySelect = document.getElementById("clientUrgency");
+  const deadlineWrap = document.getElementById("clientDeadlineWrap");
+  if (!urgencySelect || !deadlineWrap) return;
+  const isHidden = !["upcoming-deadline", "expedited"].includes(
+    urgencySelect.value
+  );
+  deadlineWrap.hidden = isHidden;
+  if (isHidden) {
+    clearHiddenFieldState(deadlineWrap);
+  }
+}
+
+function syncAllConditionalFormFields() {
+  syncAllOtherLanguageVisibility();
+  syncClientDeadlineVisibility();
 }
 
 function initForms() {
@@ -776,7 +827,7 @@ function initForms() {
         resetSubmissionForm(attorneyForm, attorneyStatus);
       }
       switchContactAudience("attorney");
-      syncAllOtherLanguageVisibility();
+      syncAllConditionalFormFields();
 
       const contactSection = document.getElementById("contact");
       const attorneyNameInput = document.getElementById("contactAttName");
@@ -817,7 +868,16 @@ function initForms() {
       syncAllOtherLanguageVisibility();
     });
   });
-  syncAllOtherLanguageVisibility();
+
+  const clientUrgencySelect = document.getElementById("clientUrgency");
+  if (clientUrgencySelect) {
+    clientUrgencySelect.addEventListener(
+      "change",
+      syncClientDeadlineVisibility
+    );
+  }
+
+  syncAllConditionalFormFields();
 
   // Clear field errors on user edit
   const clearEditedField = (event) => {
@@ -868,20 +928,26 @@ function initForms() {
       );
 
       const formData = new FormData(consultationForm);
+      const preferredLanguage = String(
+        formData.get("preferredLanguage") || "en"
+      );
+      const urgency = String(formData.get("urgency") || "standard");
       const payload = {
         fullName: String(formData.get("fullName") || ""),
         contact: String(formData.get("contact") || ""),
         evaluationType: String(formData.get("evaluationType") || "not-sure"),
-        preferredLanguage: String(formData.get("preferredLanguage") || "en"),
-        preferredLanguageOther: String(
-          formData.get("preferredLanguageOther") || ""
-        ),
-        urgency: String(formData.get("urgency") || "standard"),
-        deadlineDate: String(formData.get("deadlineDate") || ""),
-        appointmentPreference: String(
-          formData.get("appointmentPreference") || "either"
-        ),
-        schedulingNote: String(formData.get("schedulingNote") || ""),
+        preferredLanguage,
+        preferredLanguageOther:
+          preferredLanguage === "other"
+            ? String(formData.get("preferredLanguageOther") || "")
+            : "",
+        urgency,
+        deadlineDate:
+          urgency === "upcoming-deadline" || urgency === "expedited"
+            ? String(formData.get("deadlineDate") || "")
+            : "",
+        appointmentPreference: "either",
+        schedulingNote: "",
       };
 
       const result = await submitConsultation(payload);

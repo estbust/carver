@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261129h", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261129h", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261129i", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129i", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261129h"));
-      assert.ok(html.includes("styles/main.css?v=20261129h"));
-      assert.ok(html.includes("scripts/main.js?v=20261129h"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261129h"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261129h"));
+      assert.ok(html.includes("styles/tokens.css?v=20261129i"));
+      assert.ok(html.includes("styles/main.css?v=20261129i"));
+      assert.ok(html.includes("scripts/main.js?v=20261129i"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261129i"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261129i"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -873,6 +873,100 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.ok(bookEvalFn.includes("if (nameInput && clientForm && !clientForm.hidden)"));
       assert.ok(bookEvalFn.includes("nameInput.focus({ preventScroll: true })"));
       assert.ok(bookEvalFn.includes("if (prefersReduced) {") && bookEvalFn.includes("focusNameInput();"));
+    });
+
+    it("verifies streamlined 5-field #consultationForm, progressive disclosure, CSS [hidden] rules, and JS state cleanup", () => {
+      const consultFormMatch = html.match(/<form[^>]*id="consultationForm"[\s\S]*?<\/form>/);
+      assert.ok(consultFormMatch, "Missing #consultationForm");
+      const consultFormHtml = consultFormMatch[0];
+
+      // Strictly 5 visible core fields + 2 hidden conditional fields = 7 .form-field wrappers
+      const fieldWraps = [...consultFormHtml.matchAll(/<div\s+class="form-field"([^>]*)>/g)];
+      assert.equal(fieldWraps.length, 7, "Expected 7 .form-field wrappers in #consultationForm");
+      const hiddenWraps = fieldWraps.filter((m) => /\bhidden\b/.test(m[1]));
+      const visibleWraps = fieldWraps.filter((m) => !/\bhidden\b/.test(m[1]));
+      assert.equal(visibleWraps.length, 5, "Expected strictly 5 visible core .form-field wrappers by default");
+      assert.equal(hiddenWraps.length, 2, "Expected 2 hidden conditional .form-field wrappers by default");
+
+      for (const id of [
+        "clientFullName",
+        "clientContact",
+        "clientEvaluationType",
+        "clientLanguage",
+        "clientUrgency",
+      ]) {
+        assert.ok(consultFormHtml.includes(`id="${id}"`), `Missing core field #${id}`);
+      }
+
+      assert.match(consultFormHtml, /<div\s+class="form-field"\s+id="clientLanguageOtherWrap"\s+hidden>/);
+      assert.match(consultFormHtml, /<div\s+class="form-field"\s+id="clientDeadlineWrap"\s+hidden>/);
+
+      // Removed fields absent from #consultationForm while .hipaa-notice and #contactAttorneyForm remain intact
+      assert.ok(!consultFormHtml.includes("clientSetting"), "#clientSetting must be removed from #consultationForm");
+      assert.ok(!consultFormHtml.includes(`name="appointmentPreference"`), "appointmentPreference must be removed from #consultationForm");
+      assert.ok(!consultFormHtml.includes("clientNote"), "#clientNote must be removed from #consultationForm");
+      assert.ok(!consultFormHtml.includes(`name="schedulingNote"`), "schedulingNote must be removed from #consultationForm");
+      assert.ok(consultFormHtml.includes(`class="hipaa-notice"`), ".hipaa-notice must remain intact in #consultationForm");
+
+      const attFormMatch = html.match(/<form[^>]*id="contactAttorneyForm"[\s\S]*?<\/form>/);
+      assert.ok(attFormMatch, "Missing #contactAttorneyForm");
+      const attFormHtml = attFormMatch[0];
+      for (const attId of [
+        "contactAttName",
+        "contactAttEmail",
+        "contactAttInitials",
+        "contactAttSetting",
+        "contactAttExpedited",
+        "contactAttNote",
+      ]) {
+        assert.ok(attFormHtml.includes(`id="${attId}"`), `Missing #${attId} in #contactAttorneyForm`);
+      }
+      assert.match(attFormHtml, /<div\s+class="form-field"\s+id="contactAttLangOtherWrap"\s+hidden>/);
+      assert.ok(attFormHtml.includes(`class="hipaa-notice"`));
+
+      // CSS [hidden] rules prevent flex/grid from overriding native hidden attribute
+      assert.match(mainCss, /\.form-grid\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+      assert.match(mainCss, /\.form-field\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+      for (const selector of [
+        "\\.lang-menu\\[hidden\\]",
+        "\\.mobile-drawer\\[hidden\\]",
+        "\\.eval-tabpanel\\[hidden\\]",
+        "\\.eval-acc-panel\\[hidden\\]",
+        "\\.faq-answer\\[hidden\\]",
+        "\\.form-status-box\\[hidden\\]",
+        "\\.modal-backdrop\\[hidden\\]",
+      ]) {
+        assert.match(mainCss, new RegExp(`${selector}\\s*\\{\\s*display:\\s*none;`));
+      }
+
+      // JS progressive disclosure, state cleanup, and payload defaults
+      const clearFnMatch = mainJs.match(/function clearHiddenFieldState\(wrapperEl\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(clearFnMatch, "Missing clearHiddenFieldState(wrapperEl) in scripts/main.js");
+      assert.ok(clearFnMatch[0].includes(`input.value = "";`));
+      assert.ok(clearFnMatch[0].includes(`input.removeAttribute("aria-invalid");`));
+      assert.ok(clearFnMatch[0].includes("delete state.errorResult.fieldErrors[fieldName]"));
+      assert.ok(clearFnMatch[0].includes("delete state.errorResult.fieldErrorCodes[fieldName]"));
+
+      const syncDeadlineMatch = mainJs.match(/function syncClientDeadlineVisibility\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(syncDeadlineMatch, "Missing syncClientDeadlineVisibility() in scripts/main.js");
+      assert.ok(syncDeadlineMatch[0].includes(`document.getElementById("clientUrgency")`) && syncDeadlineMatch[0].includes(`document.getElementById("clientDeadlineWrap")`));
+      assert.ok(syncDeadlineMatch[0].includes(`["upcoming-deadline", "expedited"].includes`));
+      assert.ok(syncDeadlineMatch[0].includes("clearHiddenFieldState(deadlineWrap);"));
+
+      assert.ok(mainJs.includes("clearHiddenFieldState(otherField);"));
+      assert.ok(mainJs.includes("function syncAllConditionalFormFields()"));
+      assert.ok(mainJs.includes(`clientUrgencySelect.addEventListener(\n      "change",\n      syncClientDeadlineVisibility\n    )`) || mainJs.includes(`clientUrgencySelect.addEventListener("change", syncClientDeadlineVisibility)`));
+
+      const resetMatch = mainJs.match(/function resetSubmissionForm\(formElement, statusBox\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(resetMatch && resetMatch[0].includes("syncClientDeadlineVisibility();"));
+
+      const setLangMatch = mainJs.match(/function setLanguage\(langCode\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(setLangMatch && setLangMatch[0].includes("syncAllConditionalFormFields();"));
+
+      assert.ok(mainJs.includes(`appointmentPreference: "either"`));
+      assert.ok(mainJs.includes(`schedulingNote: ""`));
+      assert.ok(mainJs.includes(`urgency === "upcoming-deadline" || urgency === "expedited"`));
+      assert.ok(mainJs.includes(`preferredLanguage === "other"`));
     });
   });
 

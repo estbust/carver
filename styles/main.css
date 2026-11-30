@@ -2063,6 +2063,10 @@ a.contact-method-item:hover {
   gap: 18px;
 }
 
+.form-grid[hidden] {
+  display: none;
+}
+
 @media (min-width: 600px) {
   .form-grid-2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2073,6 +2077,10 @@ a.contact-method-item:hover {
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+.form-field[hidden] {
+  display: none;
 }
 
 .form-field-full {

@@ -19,8 +19,8 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="styles/tokens.css?v=20261129h" />
-    <link rel="stylesheet" href="styles/main.css?v=20261129h" />
+    <link rel="stylesheet" href="styles/tokens.css?v=20261129i" />
+    <link rel="stylesheet" href="styles/main.css?v=20261129i" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">
@@ -1590,66 +1590,33 @@
                   <span class="field-error" data-error-for="preferredLanguageOther" role="alert"></span>
                 </div>
 
-                <div class="form-grid form-grid-2">
-                  <div class="form-field">
-                    <label class="form-label" for="clientUrgency" data-i18n="forms.client.urgencyLabel">
-                      Timeline / Urgency
-                    </label>
-                    <select class="form-select" id="clientUrgency" name="urgency">
-                      <option value="standard" data-i18n="forms.options.urgStandard">Standard timeline</option>
-                      <option value="expedited" data-i18n="forms.options.urgExpedited">Expedited turnaround needed</option>
-                      <option value="upcoming-deadline" data-i18n="forms.options.urgDeadline">Upcoming court or filing deadline</option>
-                      <option value="flexible" data-i18n="forms.options.urgFlexible">Flexible scheduling</option>
-                    </select>
-                    <span class="field-error" data-error-for="urgency" role="alert"></span>
-                  </div>
-
-                  <div class="form-field">
-                    <label class="form-label" for="clientDeadline" data-i18n="forms.client.deadlineLabel">
-                      Court or Filing Deadline (Optional)
-                    </label>
-                    <input
-                      class="form-input"
-                      type="text"
-                      id="clientDeadline"
-                      name="deadlineDate"
-                      maxlength="40"
-                      data-i18n-placeholder="forms.client.deadlinePlaceholder"
-                      placeholder="YYYY-MM-DD or e.g., Mid-June"
-                    />
-                    <span class="field-error" data-error-for="deadlineDate" role="alert"></span>
-                  </div>
-                </div>
-
                 <div class="form-field">
-                  <label class="form-label" for="clientSetting" data-i18n="forms.client.settingLabel">
-                    Appointment Preference
+                  <label class="form-label" for="clientUrgency" data-i18n="forms.client.urgencyLabel">
+                    Timeline / Urgency
                   </label>
-                  <select class="form-select" id="clientSetting" name="appointmentPreference">
-                    <option value="either" data-i18n="forms.options.setEither">In-person or Virtual</option>
-                    <option value="in-person" data-i18n="forms.options.setInPerson">In-person (Fairfield, CT)</option>
-                    <option value="virtual" data-i18n="forms.options.setVirtual">Virtual telehealth</option>
+                  <select class="form-select" id="clientUrgency" name="urgency">
+                    <option value="standard" data-i18n="forms.options.urgStandard">Standard timeline</option>
+                    <option value="expedited" data-i18n="forms.options.urgExpedited">Expedited turnaround needed</option>
+                    <option value="upcoming-deadline" data-i18n="forms.options.urgDeadline">Upcoming court or filing deadline</option>
+                    <option value="flexible" data-i18n="forms.options.urgFlexible">Flexible scheduling</option>
                   </select>
-                  <span class="field-error" data-error-for="appointmentPreference" role="alert"></span>
+                  <span class="field-error" data-error-for="urgency" role="alert"></span>
                 </div>
 
-                <div class="form-field">
-                  <div class="form-label-row">
-                    <label class="form-label" for="clientNote" data-i18n="forms.client.noteLabel">
-                      Brief Scheduling Note (Optional)
-                    </label>
-                    <span class="char-counter" data-char-target="clientNote" data-char-max="240">0 / 240</span>
-                  </div>
-                  <textarea
-                    class="form-textarea"
-                    id="clientNote"
-                    name="schedulingNote"
-                    maxlength="240"
-                    rows="2"
-                    data-i18n-placeholder="forms.client.notePlaceholder"
-                    placeholder="Best times to call or scheduling preferences only"
-                  ></textarea>
-                  <span class="field-error" data-error-for="schedulingNote" role="alert"></span>
+                <div class="form-field" id="clientDeadlineWrap" hidden>
+                  <label class="form-label" for="clientDeadline" data-i18n="forms.client.deadlineLabel">
+                    Court or Filing Deadline (Optional)
+                  </label>
+                  <input
+                    class="form-input"
+                    type="text"
+                    id="clientDeadline"
+                    name="deadlineDate"
+                    maxlength="40"
+                    data-i18n-placeholder="forms.client.deadlinePlaceholder"
+                    placeholder="YYYY-MM-DD or e.g., Mid-June"
+                  />
+                  <span class="field-error" data-error-for="deadlineDate" role="alert"></span>
                 </div>
 
                 <div class="hipaa-notice">
@@ -2051,6 +2018,6 @@
       </div>
     </div>
 
-    <script type="module" src="scripts/main.js?v=20261129h"></script>
+    <script type="module" src="scripts/main.js?v=20261129i"></script>
   </body>
 </html>
