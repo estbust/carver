@@ -329,19 +329,40 @@ function initEvaluations() {
   document.querySelectorAll("[data-book-eval]").forEach((btn) => {
     btn.addEventListener("click", () => {
       const evalKey = btn.getAttribute("data-book-eval");
+      const clientForm = document.getElementById("consultationForm");
+      const clientStatus = document.getElementById("consultationStatus");
+      if (clientForm && formFeedbackState.get(clientForm.id)?.successData) {
+        resetSubmissionForm(clientForm, clientStatus);
+      }
       switchContactAudience("client");
       const evalSelect = document.getElementById("clientEvaluationType");
       if (evalSelect && evalKey) {
         evalSelect.value = evalKey;
       }
       const contactSection = document.getElementById("contact");
+      const prefersReduced =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (contactSection) {
-        contactSection.scrollIntoView({ behavior: "smooth" });
+        contactSection.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+        });
       }
-      window.setTimeout(() => {
+      const focusNameInput = () => {
         const nameInput = document.getElementById("clientFullName");
-        if (nameInput) nameInput.focus({ preventScroll: true });
-      }, 450);
+        if (nameInput && clientForm && !clientForm.hidden) {
+          try {
+            nameInput.focus({ preventScroll: true });
+          } catch {
+            nameInput.focus();
+          }
+        }
+      };
+      if (prefersReduced) {
+        focusNameInput();
+      } else {
+        window.setTimeout(focusNameInput, 450);
+      }
     });
   });
 
@@ -382,14 +403,66 @@ function switchContactAudience(mode) {
   const attorneyBtn = document.getElementById("toggleAttorneyBtn");
   const clientForm = document.getElementById("consultationForm");
   const attorneyForm = document.getElementById("contactAttorneyForm");
+  const clientStatus = document.getElementById("consultationStatus");
+  const attorneyStatus = document.getElementById("contactAttorneyStatus");
 
   if (!clientBtn || !attorneyBtn || !clientForm || !attorneyForm) return;
 
   const isClient = mode !== "attorney";
   clientBtn.setAttribute("aria-pressed", isClient ? "true" : "false");
   attorneyBtn.setAttribute("aria-pressed", isClient ? "false" : "true");
-  clientForm.hidden = !isClient;
-  attorneyForm.hidden = isClient;
+
+  if (isClient) {
+    attorneyForm.hidden = true;
+    if (attorneyStatus) attorneyStatus.hidden = true;
+
+    const clientState = formFeedbackState.get("consultationForm");
+    if (clientState?.successData) {
+      clientForm.hidden = true;
+      if (clientStatus) clientStatus.hidden = false;
+    } else {
+      clientForm.hidden = false;
+      if (clientStatus) {
+        clientStatus.hidden = !Boolean(clientState?.errorResult);
+      }
+    }
+  } else {
+    clientForm.hidden = true;
+    if (clientStatus) clientStatus.hidden = true;
+
+    const attState = formFeedbackState.get("contactAttorneyForm");
+    if (attState?.successData) {
+      attorneyForm.hidden = true;
+      if (attorneyStatus) attorneyStatus.hidden = false;
+    } else {
+      attorneyForm.hidden = false;
+      if (attorneyStatus) {
+        attorneyStatus.hidden = !Boolean(attState?.errorResult);
+      }
+    }
+  }
+}
+
+function resetSubmissionForm(formElement, statusBox) {
+  if (!formElement) return;
+  formElement.reset();
+  if (formElement.id === "consultationForm") {
+    clientLanguageManuallyEdited = false;
+    const clientLangSelect = document.getElementById("clientLanguage");
+    if (clientLangSelect) {
+      clientLangSelect.value = getCurrentLanguage();
+    }
+  }
+  if (formElement.id) {
+    formFeedbackState.delete(formElement.id);
+  }
+  clearFormErrors(formElement);
+  formElement.hidden = false;
+  if (statusBox) {
+    statusBox.hidden = true;
+  }
+  updateCharCounters();
+  syncAllOtherLanguageVisibility();
 }
 
 function clearFormErrors(form) {
@@ -572,22 +645,7 @@ function renderStatusBanner({
         "forms.feedback.submitAnother"
       );
       resetBtn.addEventListener("click", () => {
-        formElement.reset();
-        if (formElement.id === "consultationForm") {
-          clientLanguageManuallyEdited = false;
-          const clientLangSelect = document.getElementById("clientLanguage");
-          if (clientLangSelect) {
-            clientLangSelect.value = getCurrentLanguage();
-          }
-        }
-        if (formElement.id) {
-          formFeedbackState.delete(formElement.id);
-        }
-        clearFormErrors(formElement);
-        formElement.hidden = false;
-        statusBox.hidden = true;
-        updateCharCounters();
-        syncAllOtherLanguageVisibility();
+        resetSubmissionForm(formElement, statusBox);
       });
       actions.appendChild(resetBtn);
     }
@@ -684,7 +742,6 @@ function updateCharCounters() {
 
 const LANGUAGE_OTHER_BINDINGS = [
   ["clientLanguage", "clientLanguageOtherWrap"],
-  ["attSecLang", "attSecLangOtherWrap"],
   ["contactAttLang", "contactAttLangOtherWrap"],
 ];
 
@@ -709,6 +766,40 @@ function initForms() {
       switchContactAudience("attorney");
     });
   }
+
+  document.querySelectorAll("[data-open-attorney-form]").forEach((trigger) => {
+    trigger.addEventListener("click", (event) => {
+      event.preventDefault();
+      const attorneyForm = document.getElementById("contactAttorneyForm");
+      const attorneyStatus = document.getElementById("contactAttorneyStatus");
+      if (attorneyForm && formFeedbackState.get(attorneyForm.id)?.successData) {
+        resetSubmissionForm(attorneyForm, attorneyStatus);
+      }
+      switchContactAudience("attorney");
+      syncAllOtherLanguageVisibility();
+
+      const contactSection = document.getElementById("contact");
+      const attorneyNameInput = document.getElementById("contactAttName");
+      const prefersReduced =
+        window.matchMedia &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if (contactSection) {
+        contactSection.scrollIntoView({
+          behavior: prefersReduced ? "auto" : "smooth",
+          block: "start",
+        });
+      }
+
+      if (attorneyNameInput && attorneyForm && !attorneyForm.hidden) {
+        try {
+          attorneyNameInput.focus({ preventScroll: true });
+        } catch {
+          attorneyNameInput.focus();
+        }
+      }
+    });
+  });
 
   // Live character counters and conditional other language inputs
   document.querySelectorAll("textarea[maxlength]").forEach((textarea) => {
@@ -838,7 +929,7 @@ function initForms() {
     });
   }
 
-  // 2) Attorney Referral Forms (Section 7 #attorneySectionForm & Section 10 #contactAttorneyForm)
+  // 2) Attorney Referral Form (Section 10 #contactAttorneyForm)
   const attachAttorneyHandler = (formId, statusId) => {
     const form = document.getElementById(formId);
     const statusBox = document.getElementById(statusId);
@@ -924,7 +1015,6 @@ function initForms() {
     });
   };
 
-  attachAttorneyHandler("attorneySectionForm", "attorneySectionStatus");
   attachAttorneyHandler("contactAttorneyForm", "contactAttorneyStatus");
 }
 

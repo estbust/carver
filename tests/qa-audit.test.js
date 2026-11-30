@@ -167,6 +167,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.ok(res.bodyBuffer.length > 0);
       }
 
+      for (const [reqPath, expectedMime, expectedCache] of [
+        ["/styles/tokens.css?v=20261129f", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129f", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+      ]) {
+        const res = await requestRaw({ port, method: "GET", path: reqPath });
+        assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
+        assert.equal(res.headers["content-type"], expectedMime);
+        assert.equal(res.headers["cache-control"], expectedCache);
+        assert.ok(res.bodyBuffer.length > 0);
+      }
+      assert.ok(html.includes("styles/tokens.css?v=20261129f"));
+      assert.ok(html.includes("styles/main.css?v=20261129f"));
+      assert.ok(html.includes("scripts/main.js?v=20261129f"));
+
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
       assert.equal(headRes.bodyBuffer.length, 0);
@@ -712,15 +729,113 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.match(tokensCss, /--text-h2:\s*clamp\(2rem,\s*3\.2vw,\s*3rem\);/);
       assert.match(tokensCss, /--text-h3:\s*clamp\(1\.375rem,\s*2vw,\s*1\.75rem\);/);
 
-      // Attorney clientLanguageOther fields in both attorney forms & main.js bindings
-      assert.ok(html.includes('id="attSecLangOther"') && html.includes('id="contactAttLangOther"'));
-      assert.equal([...html.matchAll(/name="clientLanguageOther"/g)].length, 2);
-      assert.equal([...html.matchAll(/data-error-for="clientLanguageOther"/g)].length, 2);
-      assert.ok(mainJs.includes("attSecLangOtherWrap") && mainJs.includes("contactAttLangOtherWrap"));
+      // Deduplicated single attorney referral form inside #contact & main.js bindings
+      assert.ok(!html.includes('id="attorneySectionForm"'), "Duplicate #attorneySectionForm must be removed");
+      assert.ok(!html.includes('id="attSecLangOther"'), "Old Section 7 #attSecLangOther must be removed");
+      assert.ok(html.includes('id="contactAttorneyForm"'), "Unified #contactAttorneyForm must exist");
+      assert.ok(html.includes('id="contactAttLangOther"'), "Unified #contactAttLangOther must exist");
+      assert.equal([...html.matchAll(/<form\b/gi)].length, 2, "Only consultationForm and contactAttorneyForm should exist");
+      assert.equal([...html.matchAll(/name="clientLanguageOther"/g)].length, 1);
+      assert.equal([...html.matchAll(/data-error-for="clientLanguageOther"/g)].length, 1);
+      assert.ok(!mainJs.includes("attSecLangOtherWrap"));
+      assert.ok(mainJs.includes("contactAttLangOtherWrap"));
       assert.ok(mainJs.includes("clientLanguageManuallyEdited"));
       assert.ok(mainJs.includes("trapFocusInContainer(drawer, event)"));
       assert.ok(mainJs.includes("trapFocusInContainer(backdrop, event)"));
       assert.ok(mainJs.includes("refreshVisibleFormFeedback()"));
+    });
+
+    it("verifies Section 7 What Attorneys Receive summary card, 3 deliverables, and CTA jump flow to #contact", () => {
+      const forAttorneysMatch = html.match(/<section[^>]*id="for-attorneys"[\s\S]*?<\/section>/);
+      assert.ok(forAttorneysMatch, "Missing #for-attorneys section");
+      const sectionHtml = forAttorneysMatch[0];
+
+      assert.ok(sectionHtml.includes('class="attorney-referral-card'));
+      assert.ok(sectionHtml.includes('class="attorney-deliverables-list"'));
+      assert.equal([...sectionHtml.matchAll(/class="attorney-deliverable-item"/g)].length, 3);
+      assert.ok(!sectionHtml.includes("<form"), "Section 7 must not contain a duplicate <form>");
+
+      for (const key of [
+        "attorneys.cardTitle",
+        "attorneys.cardSub",
+        "attorneys.deliverables.reportTitle",
+        "attorneys.deliverables.reportDesc",
+        "attorneys.deliverables.coordTitle",
+        "attorneys.deliverables.coordDesc",
+        "attorneys.deliverables.turnaroundTitle",
+        "attorneys.deliverables.turnaroundDesc",
+        "attorneys.jumpReferralBtn",
+      ]) {
+        assert.ok(sectionHtml.includes(`data-i18n="${key}"`), `Missing ${key} in Section 7`);
+        for (const lang of ["en", "fr", "ht", "es"]) {
+          const val = key.split(".").reduce((acc, p) => acc?.[p], I18N_DICTIONARIES[lang]);
+          assert.equal(typeof val, "string", `Missing ${key} in ${lang}`);
+          assert.ok(val.trim().length > 0, `Empty ${key} in ${lang}`);
+        }
+      }
+
+      assert.match(sectionHtml, /<a[^>]*href="#contact"[^>]*id="attorneyJumpReferralBtn"[^>]*data-open-attorney-form/);
+      assert.match(mainCss, /\.attorney-deliverables-list\s*\{/);
+      assert.match(mainCss, /\.attorney-deliverable-item\s*\{/);
+      assert.match(mainCss, /\.attorney-deliverable-icon\s*\{/);
+      assert.match(mainCss, /\.attorney-summary-cta\s*\{/);
+
+      // Verify [data-open-attorney-form] jump flow in main.js
+      assert.ok(mainJs.includes('querySelectorAll("[data-open-attorney-form]")'));
+      assert.ok(mainJs.includes('switchContactAudience("attorney")'));
+      assert.ok(mainJs.includes("syncAllOtherLanguageVisibility()"));
+      assert.ok(mainJs.includes("(prefers-reduced-motion: reduce)"));
+      assert.ok(mainJs.includes("attorneyNameInput.focus({ preventScroll: true })"));
+      assert.ok(mainJs.includes("if (attorneyNameInput && attorneyForm && !attorneyForm.hidden)"));
+    });
+
+    it("verifies switchContactAudience state isolation, resetSubmissionForm cleanup, and [data-book-eval] reduced-motion & focus guards", () => {
+      // switchContactAudience(mode) isolates both forms and status boxes
+      const switchMatch = mainJs.match(/function switchContactAudience\(mode\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(switchMatch, "Missing switchContactAudience(mode) in scripts/main.js");
+      const switchFn = switchMatch[0];
+      assert.ok(switchFn.includes(`document.getElementById("consultationStatus")`), "switchContactAudience must look up consultationStatus");
+      assert.ok(switchFn.includes(`document.getElementById("contactAttorneyStatus")`), "switchContactAudience must look up contactAttorneyStatus");
+      assert.ok(switchFn.includes("if (attorneyStatus) attorneyStatus.hidden = true;"), "Client mode must hide inactive attorneyStatus");
+      assert.ok(switchFn.includes("if (clientStatus) clientStatus.hidden = true;"), "Attorney mode must hide inactive clientStatus");
+      assert.ok(switchFn.includes(`formFeedbackState.get("consultationForm")`), "Client mode must inspect consultationForm feedback state");
+      assert.ok(switchFn.includes(`formFeedbackState.get("contactAttorneyForm")`), "Attorney mode must inspect contactAttorneyForm feedback state");
+      assert.ok(switchFn.includes("clientForm.hidden = true;") && switchFn.includes("if (clientStatus) clientStatus.hidden = false;"));
+      assert.ok(switchFn.includes("attorneyForm.hidden = true;") && switchFn.includes("if (attorneyStatus) attorneyStatus.hidden = false;"));
+      assert.ok(switchFn.includes("clientStatus.hidden = !Boolean(clientState?.errorResult);"));
+      assert.ok(switchFn.includes("attorneyStatus.hidden = !Boolean(attState?.errorResult);"));
+
+      // resetSubmissionForm(formElement, statusBox) performs full state cleanup
+      const resetMatch = mainJs.match(/function resetSubmissionForm\(formElement, statusBox\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(resetMatch, "Missing resetSubmissionForm(formElement, statusBox) in scripts/main.js");
+      const resetFn = resetMatch[0];
+      assert.ok(resetFn.includes("formElement.reset();"));
+      assert.ok(resetFn.includes("clientLanguageManuallyEdited = false;"));
+      assert.ok(resetFn.includes("clientLangSelect.value = getCurrentLanguage();"));
+      assert.ok(resetFn.includes("formFeedbackState.delete(formElement.id);"));
+      assert.ok(resetFn.includes("clearFormErrors(formElement);"));
+      assert.ok(resetFn.includes("formElement.hidden = false;"));
+      assert.ok(resetFn.includes("statusBox.hidden = true;"));
+      assert.ok(resetFn.includes("updateCharCounters();"));
+      assert.ok(resetFn.includes("syncAllOtherLanguageVisibility();"));
+
+      // Invoked by Submit Another button and both CTA jumps
+      assert.ok(mainJs.includes("resetSubmissionForm(formElement, statusBox);"));
+      assert.ok(mainJs.includes("resetSubmissionForm(clientForm, clientStatus);"));
+      assert.ok(mainJs.includes("resetSubmissionForm(attorneyForm, attorneyStatus);"));
+
+      // [data-book-eval] reduced-motion + !clientForm.hidden focus guard
+      const bookEvalMatch = mainJs.match(/document\.querySelectorAll\("\[data-book-eval\]"\)[\s\S]*?\n  \}\);/);
+      assert.ok(bookEvalMatch, "Missing [data-book-eval] click handler in scripts/main.js");
+      const bookEvalFn = bookEvalMatch[0];
+      assert.ok(bookEvalFn.includes("formFeedbackState.get(clientForm.id)?.successData"));
+      assert.ok(bookEvalFn.includes("resetSubmissionForm(clientForm, clientStatus);"));
+      assert.ok(bookEvalFn.includes(`switchContactAudience("client")`));
+      assert.ok(bookEvalFn.includes("(prefers-reduced-motion: reduce)"));
+      assert.ok(bookEvalFn.includes(`behavior: prefersReduced ? "auto" : "smooth"`));
+      assert.ok(bookEvalFn.includes("if (nameInput && clientForm && !clientForm.hidden)"));
+      assert.ok(bookEvalFn.includes("nameInput.focus({ preventScroll: true })"));
+      assert.ok(bookEvalFn.includes("if (prefersReduced) {") && bookEvalFn.includes("focusNameInput();"));
     });
   });
 
@@ -763,6 +878,17 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
 
       const hipaaDarkBg = blendRgba([255, 255, 255], 0.06, hexToRgb("#203B34"));
       assert.ok(contrastRatio("#B8C4BF", hipaaDarkBg) >= 4.5);
+
+      // Section 7 "What Attorneys Receive" deliverable item text & icon contrast inside .attorney-referral-card (#203B34)
+      assert.ok(contrastRatio("#F5F1E9", "#203B34") >= 7.0, "Deliverable title contrast < 7.0:1");
+      assert.ok(contrastRatio("#B8C4BF", "#203B34") >= 4.5, "Deliverable desc contrast < 4.5:1");
+      const deliverableIconBg = blendRgba(hexToRgb("#D9B89C"), 0.14, hexToRgb("#203B34"));
+      assert.ok(
+        contrastRatio("#D9B89C", deliverableIconBg) >= 4.5,
+        "Deliverable icon contrast < 4.5:1"
+      );
+      assert.ok(contrastRatio("#182E29", "#FAF7F2") >= 7.0, "Summary CTA button contrast < 7.0:1");
+      assert.ok(contrastRatio("#182E29", "#E5EFEA") >= 7.0, "Summary CTA button hover contrast < 7.0:1");
 
       const darkInputBg = blendRgba(hexToRgb("#FAF7F2"), 0.96, hexToRgb("#203B34"));
       assert.ok(contrastRatio("#1C2422", darkInputBg) >= 7.0);

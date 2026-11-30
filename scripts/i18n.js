@@ -156,9 +156,21 @@ export const I18N_DICTIONARIES = {
       directTitle: "Prefer direct firm-to-clinician outreach?",
       emailBtn: "Refer a Client via Email",
       phoneLabel: "Or call directly: (475) 277-2906",
-      cardTitle: "Have a client who needs an evaluation?",
+      cardTitle: "What Attorneys Receive",
       cardSub:
-        "Submit a brief non-clinical referral below. Use initials or a file code only to protect client privacy.",
+        "Structured clinical deliverables built around your legal filing strategy and hearing calendar.",
+      deliverables: {
+        reportTitle: "Comprehensive Court-Ready Report Structure",
+        reportDesc:
+          "Organized psychosocial history, trauma-informed clinical observations, validated assessment findings, and clear clinical conclusions tailored for VAWA, Hardship, Asylum, U-Visa, or T-Visa filings.",
+        coordTitle: "Direct Law Firm Coordination",
+        coordDesc:
+          "Seamless communication with our clinicians from intake confirmation through report delivery—supporting English, French, and Haitian Creole assessments or coordinated interpreters.",
+        turnaroundTitle: "Standard & Expedited Turnaround Options",
+        turnaroundDesc:
+          "Predictable timelines for routine petitions plus prioritized scheduling and expedited report preparation for urgent USCIS or immigration court deadlines.",
+      },
+      jumpReferralBtn: "Submit an Attorney Referral",
     },
     team: {
       eyebrow: "MEET OUR EVALUATORS",
@@ -547,9 +559,21 @@ export const I18N_DICTIONARIES = {
       directTitle: "Vous préférez un contact direct avec la clinicienne ?",
       emailBtn: "Référer un Client par Courriel",
       phoneLabel: "Ou appelez directement : (475) 277-2906",
-      cardTitle: "Un client a besoin d'une évaluation ?",
+      cardTitle: "Ce que les avocats reçoivent",
       cardSub:
-        "Soumettez une courte référence non clinique ci-dessous. Utilisez uniquement les initiales ou un code dossier.",
+        "Des livrables cliniques structurés, alignés sur votre stratégie juridique et votre calendrier d'audience.",
+      deliverables: {
+        reportTitle: "Structure de rapport complète et prête pour la cour",
+        reportDesc:
+          "Anamnèse psychosociale structurée, observations cliniques sensibles aux traumatismes, résultats d'outils validés et conclusions cliniques claires pour les dossiers VAWA, Difficulté Extrême, Asile, Visa U ou Visa T.",
+        coordTitle: "Coordination directe avec votre cabinet",
+        coordDesc:
+          "Communication fluide avec nos cliniciennes, de la confirmation d'admission jusqu'à la remise du rapport—en anglais, français et créole haïtien, ou avec interprètes coordonnés.",
+        turnaroundTitle: "Délais standards et options accélérées",
+        turnaroundDesc:
+          "Échéanciers prévisibles pour les requêtes courantes, plus planification prioritaire et préparation accélérée des rapports pour les délais urgents de l'USCIS ou du tribunal d'immigration.",
+      },
+      jumpReferralBtn: "Soumettre une Référence d'Avocat",
     },
     team: {
       eyebrow: "NOTRE ÉQUIPE CLINIQUE",
@@ -937,9 +961,21 @@ export const I18N_DICTIONARIES = {
       directTitle: "Ou prefere kontakte klinisyèn nan dirèkteman?",
       emailBtn: "Refere yon Kliyan pa Imèl",
       phoneLabel: "Oswa rele dirèkteman: (475) 277-2906",
-      cardTitle: "Ou gen yon kliyan ki bezwen yon evalyasyon?",
+      cardTitle: "Sa Avoka yo Resevwa",
       cardSub:
-        "Voye yon ti referans san detay klinik anba a. Sèvi ak inisyal oswa kòd dosye sèlman.",
+        "Dokiman klinik byen òganize ki baze sou estrateji dosye legal ou ak kalandriye odyans ou.",
+      deliverables: {
+        reportTitle: "Estrikti Rapò Konplè Prè pou Tribinal",
+        reportDesc:
+          "Istwa sikososyal byen òganize, obsèvasyon klinik ki respekte chòk, rezilta evalyasyon ki valide, ak konklizyon klinik klè pou dosye VAWA, Gwo Difikilte (Hardship), Azil, Viza U oswa Viza T.",
+        coordTitle: "Kowòdinasyon Dirèk ak Kabinè Avoka a",
+        coordDesc:
+          "Kominikasyon fasil ak klinisyèn nou yo depi konfimasyon premye randevou a rive nan livrezon rapò a—an Anglè, Fransè ak Kreyòl Ayisyen oswa avèk entèprèt kowòdone.",
+        turnaroundTitle: "Opsyon Delè Nòmal ak Delè Rapid",
+        turnaroundDesc:
+          "Delè klè pou demann nòmal yo, plis randevou priyoritè ak preparasyon rapò pi vit pou dat limit ijan USCIS oswa tribinal imigrasyon.",
+      },
+      jumpReferralBtn: "Voye yon Referans Avoka",
     },
     team: {
       eyebrow: "RANKONTRE EKIP NOU AN",
@@ -1327,9 +1363,21 @@ export const I18N_DICTIONARIES = {
       directTitle: "¿Prefiere contacto directo con la clínica?",
       emailBtn: "Referir Cliente por Correo",
       phoneLabel: "O llame directamente: (475) 277-2906",
-      cardTitle: "¿Tiene un cliente que necesita evaluación?",
+      cardTitle: "Lo que reciben los abogados",
       cardSub:
-        "Envíe una referencia administrativa breve abajo. Use solo iniciales o código interno para proteger la privacidad.",
+        "Entregables clínicos estructurados en torno a su estrategia legal y calendario de audiencias.",
+      deliverables: {
+        reportTitle: "Estructura de informe integral lista para la corte",
+        reportDesc:
+          "Historia psicosocial organizada, observaciones clínicas informadas en trauma, hallazgos de evaluación validados y conclusiones clínicas claras para casos de VAWA, Dificultad Extrema, Asilo, Visa U o Visa T.",
+        coordTitle: "Coordinación directa con su firma legal",
+        coordDesc:
+          "Comunicación fluida con nuestras profesionales desde la confirmación de ingreso hasta la entrega del informe—con evaluaciones en inglés, francés y criollo haitiano o intérpretes coordinados.",
+        turnaroundTitle: "Opciones de entrega estándar y acelerada",
+        turnaroundDesc:
+          "Plazos predecibles para peticiones habituales, además de programación prioritaria y preparación acelerada de informes para fechas límite urgentes de USCIS o corte de inmigración.",
+      },
+      jumpReferralBtn: "Enviar una Referencia de Abogado",
     },
     team: {
       eyebrow: "CONOZCA A NUESTRAS EVALUADORAS",

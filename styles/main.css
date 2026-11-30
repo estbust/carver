@@ -1509,6 +1509,7 @@ h4 {
   .attorney-grid {
     grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
     gap: 52px;
+    align-items: center;
   }
 }
 
@@ -1592,13 +1593,87 @@ h4 {
 }
 
 .attorney-referral-card h3 {
+  color: var(--text-on-dark);
   margin-bottom: 6px;
 }
 
 .attorney-card-sub {
   color: var(--text-on-dark-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0 0 24px;
+}
+
+.attorney-deliverables-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.attorney-deliverable-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.attorney-deliverable-item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.attorney-deliverable-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-top: 2px;
+  border-radius: var(--radius-md);
+  background-color: rgba(217, 184, 156, 0.14);
+  border: 1px solid rgba(217, 184, 156, 0.24);
+  color: var(--brand-accent-light);
+  flex-shrink: 0;
+}
+
+.attorney-deliverable-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.attorney-deliverable-title {
+  margin: 0 0 4px;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--text-on-dark);
+}
+
+.attorney-deliverable-desc {
+  margin: 0;
   font-size: 0.92rem;
-  margin: 0 0 22px;
+  line-height: 1.58;
+  color: var(--text-on-dark-muted);
+}
+
+.attorney-summary-cta {
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid var(--border-on-dark);
+}
+
+.attorney-summary-cta .btn-on-dark {
+  min-height: 48px;
+}
+
+.attorney-summary-cta .btn-on-dark:focus-visible {
+  outline: 2px solid var(--brand-accent-light);
+  outline-offset: 3px;
 }
 
 /* ==========================================================================
