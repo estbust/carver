@@ -383,7 +383,7 @@ h4 {
     background-color var(--duration-fast) var(--ease-calm);
 }
 
-@media (min-width: 960px) {
+@media (min-width: 768px) {
   .site-header {
     height: var(--header-height);
   }
@@ -453,6 +453,33 @@ h4 {
   height: 100%;
   object-fit: cover;
   border-radius: 8px;
+}
+
+.site-header .brand-link {
+  min-width: 44px;
+  flex-shrink: 0;
+}
+
+.site-header .brand-badge {
+  width: 54px;
+  height: 54px;
+  padding: 4px;
+  border-radius: 12px;
+  box-shadow: 0 2px 10px rgba(28, 36, 34, 0.08);
+}
+
+.site-header .brand-badge img {
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+@media (min-width: 768px) {
+  .site-header .brand-badge {
+    width: 66px;
+    height: 66px;
+    padding: 5px;
+    border-radius: 14px;
+  }
 }
 
 .brand-wordmark {
