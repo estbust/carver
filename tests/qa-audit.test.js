@@ -168,11 +168,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261129f", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261129f", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261129f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261129g", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129g", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -180,9 +180,9 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261129f"));
-      assert.ok(html.includes("styles/main.css?v=20261129f"));
-      assert.ok(html.includes("scripts/main.js?v=20261129f"));
+      assert.ok(html.includes("styles/tokens.css?v=20261129g"));
+      assert.ok(html.includes("styles/main.css?v=20261129g"));
+      assert.ok(html.includes("scripts/main.js?v=20261129g"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
