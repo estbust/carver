@@ -1,0 +1,83 @@
+/* ==========================================================================
+   Carver Pathways Evaluations — Design System Tokens
+   Aesthetic Direction: Warm Editorial Sanctuary (Warm Light Mode)
+   WCAG 2.1 AA / AAA Verified Palette
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --bg-canvas: #FAF7F2;         /* Warm Alabaster — Main page background */
+  --bg-surface: #F2ECE1;        /* Soft Parchment — Alternating sections */
+  --bg-card: #FFFFFF;           /* Pure Paper — Elevated cards & forms */
+  --bg-dark: #182E29;           /* Sanctuary Pine — Attorneys & Footer only */
+  --bg-dark-elevated: #203B34;  /* Slightly lifted Sanctuary Pine for cards on dark */
+
+  /* Brand & Accents */
+  --brand-primary: #1E3A34;        /* Deep Forest Sage (11.8:1 on #FAF7F2 AAA) */
+  --brand-primary-hover: #142824;  /* Midnight Pine (14.1:1 on #FAF7F2 AAA) */
+  --brand-sage-soft: #E5EFEA;      /* Mist Sage — Icon badges & pills */
+  --brand-accent: #9E513B;         /* Warm Clay (5.3:1 on #FAF7F2 AA) */
+  --brand-accent-light: #D9B89C;   /* Sand Gold (8.2:1 on #182E29 AAA) */
+
+  /* Typography Colors */
+  --text-primary: #1C2422;       /* Deep Charcoal Pine (14.5:1 on #FAF7F2 AAA) */
+  --text-secondary: #4A5552;     /* Slate Olive (7.1:1 on #FAF7F2 AAA) */
+  --text-muted: #626E6A;         /* Soft Stone (4.8:1 on #FAF7F2 AA) */
+  --text-on-dark: #F5F1E9;       /* Warm Ivory (13.0:1 on #182E29 AAA) */
+  --text-on-dark-muted: #B8C4BF; /* Soft Mist on Dark (7.5:1+ on #182E29 AAA) */
+
+  /* Borders & Focus */
+  --border-subtle: #E3DDD2;      /* Linen Hairline */
+  --border-strong: #C7BEB0;      /* Stone Border */
+  --border-on-dark: rgba(245, 241, 233, 0.16);
+  --border-on-dark-strong: rgba(245, 241, 233, 0.34);
+  --focus-ring: rgba(30, 58, 52, 0.35);
+
+  /* Semantic Feedback (Warm-Tinted, WCAG AA/AAA) */
+  --status-success-bg: #E5EFEA;
+  --status-success-border: #8EB2A4;
+  --status-success-text: #142824;
+  --status-error-bg: #FCF1EE;
+  --status-error-border: #B84A32;
+  --status-error-text: #832917;
+  --status-info-bg: #F2ECE1;
+  --status-info-text: #1E3A34;
+
+  /* Typography Families */
+  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-h1: clamp(2.5rem, 4.8vw, 4.25rem);
+  --text-h2: clamp(2rem, 3.2vw, 3rem);
+  --text-h3: clamp(1.375rem, 2vw, 1.75rem);
+  --text-lead: clamp(1.0625rem, 1.35vw, 1.25rem);
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-eyebrow: 0.75rem;
+  --text-ui: 0.9375rem;
+
+  /* Radii */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 9999px;
+
+  /* Shadows (warm tinted, never pure black) */
+  --shadow-card: 0 4px 24px -4px rgba(28, 36, 34, 0.06), 0 1px 2px rgba(28, 36, 34, 0.04);
+  --shadow-elevated: 0 16px 40px -8px rgba(28, 36, 34, 0.10);
+  --shadow-dark-card: 0 18px 44px -10px rgba(10, 20, 18, 0.42);
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --header-height: 76px;
+  --header-height-mobile: 64px;
+  --section-py-mobile: 72px;
+  --section-py-desktop: 112px;
+
+  /* Motion (Trauma-Informed Calm) */
+  --ease-calm: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 200ms;
+  --duration-base: 450ms;
+  --duration-slow: 650ms;
+}

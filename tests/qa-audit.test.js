@@ -1,0 +1,782 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { after, before, describe, it } from "node:test";
+
+import {
+  APPOINTMENT_PREFERENCES,
+  ATTORNEY_EVALUATION_TYPES,
+  EVALUATION_TYPES,
+  PREFERRED_LANGUAGES,
+  URGENCY_LEVELS,
+  isValidEmail as backendIsValidEmail,
+  isValidPhone as backendIsValidPhone,
+  sanitizeString as backendSanitize,
+  validateAttorneyReferralPayload,
+  validateConsultationPayload,
+} from "../backend/validators.js";
+import {
+  isValidEmail as clientIsValidEmail,
+  isValidPhone as clientIsValidPhone,
+  sanitizeString as clientSanitize,
+  validateAttorneyReferralInput,
+  validateConsultationInput,
+} from "../scripts/api-client.js";
+import { I18N_DICTIONARIES } from "../scripts/i18n.js";
+import { createAppServer } from "../server.js";
+
+function requestRaw({ port, method = "GET", path: reqPath, headers = {}, body }) {
+  return new Promise((resolve, reject) => {
+    const req = http.request(
+      {
+        hostname: "127.0.0.1",
+        port,
+        method,
+        path: reqPath,
+        headers,
+      },
+      (res) => {
+        const chunks = [];
+        res.on("data", (chunk) => chunks.push(chunk));
+        res.on("end", () => {
+          const buffer = Buffer.concat(chunks);
+          resolve({
+            statusCode: res.statusCode,
+            headers: res.headers,
+            bodyBuffer: buffer,
+            text: buffer.toString("utf8"),
+          });
+        });
+      }
+    );
+    req.on("error", reject);
+    if (body !== undefined) {
+      req.write(body);
+    }
+    req.end();
+  });
+}
+
+async function postJson(port, reqPath, payload) {
+  const serialized = JSON.stringify(payload);
+  const res = await requestRaw({
+    port,
+    method: "POST",
+    path: reqPath,
+    headers: {
+      "Content-Type": "application/json",
+      "Content-Length": Buffer.byteLength(serialized),
+    },
+    body: serialized,
+  });
+  return {
+    ...res,
+    json: res.text ? JSON.parse(res.text) : null,
+  };
+}
+
+function hexToRgb(hex) {
+  const clean = hex.replace("#", "");
+  return [
+    parseInt(clean.slice(0, 2), 16),
+    parseInt(clean.slice(2, 4), 16),
+    parseInt(clean.slice(4, 6), 16),
+  ];
+}
+
+function blendRgba(fgRgb, alpha, bgRgb) {
+  return fgRgb.map((c, i) => alpha * c + (1 - alpha) * bgRgb[i]);
+}
+
+function relativeLuminance([r, g, b]) {
+  const [rs, gs, bs] = [r, g, b].map((channel) => {
+    const s = channel / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
+
+function contrastRatio(fg, bg) {
+  const l1 = relativeLuminance(typeof fg === "string" ? hexToRgb(fg) : fg);
+  const l2 = relativeLuminance(typeof bg === "string" ? hexToRgb(bg) : bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+describe("Carver Pathways Evaluations — QA Audit Suite", () => {
+  let tempDir;
+  let dataFile;
+  let server;
+  let port;
+  let html;
+  let tokensCss;
+  let mainCss;
+  let mainJs;
+  let validatorsSrc;
+  let routerSrc;
+  let apiClientSrc;
+
+  before(async () => {
+    tempDir = await fs.mkdtemp(path.join(os.tmpdir(), "carver-qa-audit-"));
+    dataFile = path.join(tempDir, "submissions.json");
+    server = createAppServer({ dataFile });
+
+    await new Promise((resolve) => {
+      server.listen(0, "127.0.0.1", () => {
+        port = server.address().port;
+        resolve();
+      });
+    });
+
+    const rootDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+    html = await fs.readFile(path.join(rootDir, "index.html"), "utf8");
+    tokensCss = await fs.readFile(path.join(rootDir, "styles", "tokens.css"), "utf8");
+    mainCss = await fs.readFile(path.join(rootDir, "styles", "main.css"), "utf8");
+    mainJs = await fs.readFile(path.join(rootDir, "scripts", "main.js"), "utf8");
+    validatorsSrc = await fs.readFile(path.join(rootDir, "backend", "validators.js"), "utf8");
+    routerSrc = await fs.readFile(path.join(rootDir, "backend", "router.js"), "utf8");
+    apiClientSrc = await fs.readFile(path.join(rootDir, "scripts", "api-client.js"), "utf8");
+  });
+
+  after(async () => {
+    await new Promise((resolve) => server.close(resolve));
+    await fs.rm(tempDir, { recursive: true, force: true });
+  });
+
+  describe("1. Live HTTP Static Serving & Asset Delivery", () => {
+    it("serves /, /index.html, stylesheets, and JS modules with HTTP 200 and security headers", async () => {
+      const staticRoutes = [
+        ["/", "text/html; charset=utf-8", "no-cache"],
+        ["/index.html", "text/html; charset=utf-8", "no-cache"],
+        ["/styles/tokens.css", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js", "application/javascript; charset=utf-8", "public, max-age=3600"],
+      ];
+
+      for (const [reqPath, expectedMime, expectedCache] of staticRoutes) {
+        const res = await requestRaw({ port, method: "GET", path: reqPath });
+        assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
+        assert.equal(res.headers["content-type"], expectedMime);
+        assert.equal(res.headers["cache-control"], expectedCache);
+        assert.equal(res.headers["x-content-type-options"], "nosniff");
+        assert.equal(res.headers["x-frame-options"], "SAMEORIGIN");
+        assert.equal(res.headers["referrer-policy"], "strict-origin-when-cross-origin");
+        assert.ok(res.bodyBuffer.length > 0);
+      }
+
+      const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
+      assert.equal(headRes.statusCode, 200);
+      assert.equal(headRes.bodyBuffer.length, 0);
+      assert.ok(Number(headRes.headers["content-length"]) > 0);
+    });
+
+    it("serves all 4 real WebP assets with HTTP 200 and valid RIFF/WEBP headers", async () => {
+      const assets = [
+        "/images/carver-logo.webp",
+        "/images/micki-picture.webp",
+        "/images/leyla-picture.webp",
+        "/images/nikeya-picture.webp",
+      ];
+
+      for (const assetPath of assets) {
+        const res = await requestRaw({ port, method: "GET", path: assetPath });
+        assert.equal(res.statusCode, 200, `Expected 200 for ${assetPath}`);
+        assert.equal(res.headers["content-type"], "image/webp");
+        assert.equal(res.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
+        assert.equal(res.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
+      }
+    });
+
+    it("enforces 403/404/405 static guardrails", async () => {
+      for (const blocked of [
+        "/references/e08d3e76cef304cdc71026975503dbe1.webp",
+        "/backend/validators.js",
+        "/.env",
+        "/.git/HEAD",
+      ]) {
+        const res = await requestRaw({ port, method: "GET", path: blocked });
+        assert.equal(res.statusCode, 403, `Expected 403 for ${blocked}`);
+      }
+
+      const missing = await requestRaw({ port, method: "GET", path: "/images/does-not-exist.webp" });
+      assert.equal(missing.statusCode, 404);
+
+      const postStatic = await requestRaw({ port, method: "POST", path: "/index.html" });
+      assert.equal(postStatic.statusCode, 405);
+      assert.equal(postStatic.headers.allow, "GET, HEAD");
+    });
+  });
+
+  describe("2. API E2E Consultations, Attorney Referrals & Boundary Validation", () => {
+    it("accepts all supported evaluation types, languages, urgencies, and settings on /api/consultations", async () => {
+      for (const evaluationType of EVALUATION_TYPES) {
+        const res = await postJson(port, "/api/consultations", {
+          fullName: "Maria Elena Santos",
+          contact: "maria.santos@example.org",
+          evaluationType,
+          preferredLanguage: "other",
+          preferredLanguageOther: "Portuguese",
+          urgency: "expedited",
+          deadlineDate: "2028-02-29",
+          appointmentPreference: "virtual",
+          schedulingNote: "Prefers afternoon calls.",
+        });
+        assert.equal(res.statusCode, 201, `Failed for evaluationType=${evaluationType}`);
+        assert.equal(res.json.data.summary.evaluationType, evaluationType);
+        assert.equal(res.json.data.estimatedResponse, "Within 1 business day");
+        assert.ok(res.json.data.mailtoBackupHref.startsWith("mailto:mickicarver@carverpathways.com?"));
+        const decodedMailto = decodeURIComponent(res.json.data.mailtoBackupHref);
+        assert.ok(decodedMailto.includes(res.json.data.referenceId));
+        assert.ok(!decodedMailto.includes("Prefers afternoon calls."));
+      }
+    });
+
+    it("enforces consultation boundaries (60-char other language, 40-char deadline, 240-char note, calendar dates)", async () => {
+      const okBoundary = await postJson(port, "/api/consultations", {
+        fullName: "Jo",
+        contact: "+1 (475) 277-2906",
+        preferredLanguage: "other",
+        preferredLanguageOther: "L".repeat(60),
+        deadlineDate: "D".repeat(40),
+        schedulingNote: "N".repeat(240),
+      });
+      assert.equal(okBoundary.statusCode, 201);
+
+      const failBoundary = await postJson(port, "/api/consultations", {
+        fullName: "J",
+        contact: "123456789",
+        preferredLanguage: "other",
+        preferredLanguageOther: "L".repeat(61),
+        deadlineDate: "2026-02-29",
+        schedulingNote: "N".repeat(241),
+      });
+      assert.equal(failBoundary.statusCode, 400);
+      assert.ok(failBoundary.json.fieldErrors.fullName);
+      assert.ok(failBoundary.json.fieldErrors.contact);
+      assert.ok(failBoundary.json.fieldErrors.preferredLanguageOther);
+      assert.ok(failBoundary.json.fieldErrors.deadlineDate);
+      assert.ok(failBoundary.json.fieldErrors.schedulingNote);
+
+      const longDeadline = await postJson(port, "/api/consultations", {
+        fullName: "Valid Name",
+        contact: "valid@example.com",
+        deadlineDate: "X".repeat(41),
+      });
+      assert.equal(longDeadline.statusCode, 400);
+      assert.ok(longDeadline.json.fieldErrors.deadlineDate);
+    });
+
+    it("enforces attorney referral boundaries (1-12 char clientInitials, 200-char referralNote, email/phone, mailtoBackupHref)", async () => {
+      const okBoundary = await postJson(port, "/api/attorney-referrals", {
+        attorneyName: "A. Morales",
+        firmName: "Fairfield Immigration Advocates",
+        attorneyEmail: "amorales@firm.example",
+        attorneyPhone: "+1 203 555 0144",
+        clientInitials: "Client #402A", // exactly 12 chars
+        evaluationType: "multiple-or-unsure",
+        clientLanguage: "ht",
+        expeditedRequested: true,
+        courtDeadline: "2027-06-15",
+        preferredSetting: "in-person",
+        referralNote: "R".repeat(200),
+      });
+      assert.equal(okBoundary.statusCode, 201);
+      assert.equal(okBoundary.json.data.estimatedResponse, "Same or next business day for legal referrals");
+      assert.ok(okBoundary.json.data.mailtoBackupHref.startsWith("mailto:mickicarver@carverpathways.com?"));
+
+      const failBoundary = await postJson(port, "/api/attorney-referrals", {
+        attorneyName: "A. Morales",
+        attorneyEmail: "bad..email@example.com",
+        attorneyPhone: "1234567890123456", // 16 digits
+        clientInitials: "1234567890123", // 13 chars
+        courtDeadline: "2026-04-31",
+        referralNote: "R".repeat(201),
+      });
+      assert.equal(failBoundary.statusCode, 400);
+      assert.ok(failBoundary.json.fieldErrors.attorneyEmail);
+      assert.ok(failBoundary.json.fieldErrors.attorneyPhone);
+      assert.ok(failBoundary.json.fieldErrors.clientInitials);
+      assert.ok(failBoundary.json.fieldErrors.courtDeadline);
+      assert.ok(failBoundary.json.fieldErrors.referralNote);
+
+      const otherLangOk = await postJson(port, "/api/attorney-referrals", {
+        attorneyName: "A. Morales",
+        attorneyEmail: "amorales@firm.example",
+        clientInitials: "J.K.",
+        clientLanguage: "other",
+        clientLanguageOther: "Portuguese",
+        expeditedRequested: "false",
+      });
+      assert.equal(otherLangOk.statusCode, 201);
+      assert.equal(otherLangOk.json.data.summary.clientLanguage, "other");
+      assert.equal(otherLangOk.json.data.summary.clientLanguageOther, "Portuguese");
+      assert.equal(otherLangOk.json.data.summary.expeditedRequested, false);
+      assert.ok(
+        decodeURIComponent(otherLangOk.json.data.mailtoBackupHref).includes("Client Language: Other (Portuguese)")
+      );
+
+      const otherLangAndFlagFail = await postJson(port, "/api/attorney-referrals", {
+        attorneyName: "A. Morales",
+        attorneyEmail: "amorales@firm.example",
+        clientInitials: "J.K.",
+        clientLanguage: "other",
+        clientLanguageOther: "L".repeat(61),
+        expeditedRequested: "invalid",
+      });
+      assert.equal(otherLangAndFlagFail.statusCode, 400);
+      assert.equal(otherLangAndFlagFail.json.fieldErrorCodes.clientLanguageOther, "language_other_too_long");
+      assert.equal(otherLangAndFlagFail.json.fieldErrorCodes.expeditedRequested, "invalid_expedited_flag");
+    });
+
+    it("sanitizes control characters and stores injection-like strings safely as JSON data", async () => {
+      const res = await postJson(port, "/api/consultations", {
+        fullName: "Elena\u0000  <script>alert(1)</script>",
+        contact: "elena@example.com",
+        schedulingNote: "Line1\nLine2\t<b>note</b>",
+      });
+      assert.equal(res.statusCode, 201);
+      assert.equal(res.json.data.summary.fullName, "Elena <script>alert(1)</script>");
+
+      const persisted = JSON.parse(await fs.readFile(dataFile, "utf8"));
+      const saved = persisted.consultations.find((c) => c.referenceId === res.json.data.referenceId);
+      assert.equal(saved.schedulingNote, "Line1 Line2 <b>note</b>");
+    });
+  });
+
+  describe("3. Client / Server Validation Parity", () => {
+    it("matches email, phone, and string sanitization behavior between client and backend", () => {
+      const emails = [
+        ["user@example.com", true],
+        ["user.name+tag@sub.domain.org", true],
+        ["bad..dot@example.com", false],
+        ["bad@domain.c", false],
+        ["no-at-symbol.com", false],
+      ];
+      for (const [email, expected] of emails) {
+        assert.equal(clientIsValidEmail(email), expected);
+        assert.equal(backendIsValidEmail(email), expected);
+      }
+
+      const phones = [
+        ["(475) 277-2906", true],
+        ["+1 475 277 2906", true],
+        ["123456789", false],
+        ["1234567890123456", false],
+        ["475-277-ABCD", false],
+      ];
+      for (const [phone, expected] of phones) {
+        assert.equal(clientIsValidPhone(phone), expected);
+        assert.equal(backendIsValidPhone(phone), expected);
+      }
+
+      assert.equal(
+        clientSanitize("  Jean\u0007   Pierre\t\n "),
+        backendSanitize("  Jean\u0007   Pierre\t\n ")
+      );
+    });
+
+    it("matches consultation and attorney referral boundary acceptance/rejection across valid UI form inputs", () => {
+      const validConsult = {
+        fullName: "Camille Laurent",
+        contact: "camille@example.com",
+        evaluationType: "vawa",
+        preferredLanguage: "fr",
+        preferredLanguageOther: "",
+        urgency: "standard",
+        deadlineDate: "2026-11-30",
+        appointmentPreference: "either",
+        schedulingNote: "Morning availability.",
+      };
+      assert.equal(validateConsultationInput(validConsult).valid, true);
+      assert.equal(validateConsultationPayload(validConsult).valid, true);
+
+      const invalidDateConsult = { ...validConsult, deadlineDate: "2026-02-30" };
+      assert.equal(validateConsultationInput(invalidDateConsult).valid, false);
+      assert.equal(validateConsultationPayload(invalidDateConsult).valid, false);
+
+      const overNoteConsult = { ...validConsult, schedulingNote: "x".repeat(241) };
+      assert.equal(validateConsultationInput(overNoteConsult).valid, false);
+      assert.equal(validateConsultationPayload(overNoteConsult).valid, false);
+
+      for (const evalType of ATTORNEY_EVALUATION_TYPES) {
+        for (const lang of PREFERRED_LANGUAGES) {
+          for (const setting of APPOINTMENT_PREFERENCES) {
+            const payload = {
+              attorneyName: "Sophia Alvarez",
+              firmName: "Alvarez Law",
+              attorneyEmail: "salvarez@law.example",
+              attorneyPhone: "(203) 555-0100",
+              clientInitials: "S.A.",
+              evaluationType: evalType,
+              clientLanguage: lang,
+              expeditedRequested: true,
+              courtDeadline: "2027-01-15",
+              preferredSetting: setting,
+              referralNote: "Please confirm receipt.",
+            };
+            assert.equal(validateAttorneyReferralInput(payload).valid, true);
+            assert.equal(validateAttorneyReferralPayload(payload).valid, true);
+          }
+        }
+      }
+
+      for (const urgency of URGENCY_LEVELS) {
+        const res = validateConsultationInput({ ...validConsult, urgency });
+        assert.equal(res.valid, true);
+        assert.equal(res.data.urgency, urgency);
+      }
+    });
+
+    it("enforces exact client-vs-backend parity on unsupported enums, expeditedRequested coercion/rejection, non-strings, and HIPAA notes", () => {
+      // Unsupported enums — consultation
+      const badConsultEnums = {
+        fullName: "Camille Laurent",
+        contact: "camille@example.com",
+        evaluationType: "unknown-visa",
+        preferredLanguage: "de",
+        urgency: "rush-now",
+        appointmentPreference: "carrier-pigeon",
+      };
+      const cBadEnumClient = validateConsultationInput(badConsultEnums);
+      const cBadEnumServer = validateConsultationPayload(badConsultEnums);
+      assert.equal(cBadEnumClient.valid, false);
+      assert.equal(cBadEnumServer.valid, false);
+      assert.deepEqual(cBadEnumClient.fieldErrorCodes, cBadEnumServer.fieldErrorCodes);
+      assert.deepEqual(cBadEnumClient.fieldErrorCodes, {
+        evaluationType: "unsupported_evaluation_type",
+        preferredLanguage: "unsupported_preferred_language",
+        urgency: "unsupported_urgency",
+        appointmentPreference: "unsupported_appointment_preference",
+      });
+
+      // Unsupported enums — attorney referral
+      const badAttEnums = {
+        attorneyName: "Sophia Alvarez",
+        attorneyEmail: "salvarez@law.example",
+        clientInitials: "S.A.",
+        evaluationType: "unknown-visa",
+        clientLanguage: "pt",
+        preferredSetting: "home-visit",
+      };
+      const aBadEnumClient = validateAttorneyReferralInput(badAttEnums);
+      const aBadEnumServer = validateAttorneyReferralPayload(badAttEnums);
+      assert.equal(aBadEnumClient.valid, false);
+      assert.equal(aBadEnumServer.valid, false);
+      assert.deepEqual(aBadEnumClient.fieldErrorCodes, aBadEnumServer.fieldErrorCodes);
+      assert.deepEqual(aBadEnumClient.fieldErrorCodes, {
+        evaluationType: "unsupported_evaluation_type",
+        clientLanguage: "unsupported_client_language",
+        preferredSetting: "unsupported_preferred_setting",
+      });
+
+      // expeditedRequested coercion & rejection
+      for (const [rawFlag, expectedBool] of [
+        ["false", false],
+        ["0", false],
+        ["no", false],
+        ["true", true],
+        ["1", true],
+        ["yes", true],
+      ]) {
+        const flagPayload = {
+          attorneyName: "Sophia Alvarez",
+          attorneyEmail: "salvarez@law.example",
+          clientInitials: "S.A.",
+          expeditedRequested: rawFlag,
+        };
+        const cFlag = validateAttorneyReferralInput(flagPayload);
+        const sFlag = validateAttorneyReferralPayload(flagPayload);
+        assert.equal(cFlag.valid, true);
+        assert.equal(sFlag.valid, true);
+        assert.equal(cFlag.data.expeditedRequested, expectedBool);
+        assert.equal(sFlag.data.expeditedRequested, expectedBool);
+      }
+
+      for (const badFlag of ["invalid", 123, {}]) {
+        const badFlagPayload = {
+          attorneyName: "Sophia Alvarez",
+          attorneyEmail: "salvarez@law.example",
+          clientInitials: "S.A.",
+          expeditedRequested: badFlag,
+        };
+        const cBadFlag = validateAttorneyReferralInput(badFlagPayload);
+        const sBadFlag = validateAttorneyReferralPayload(badFlagPayload);
+        assert.equal(cBadFlag.valid, false);
+        assert.equal(sBadFlag.valid, false);
+        assert.deepEqual(cBadFlag.fieldErrorCodes, sBadFlag.fieldErrorCodes);
+        assert.equal(cBadFlag.fieldErrorCodes.expeditedRequested, "invalid_expedited_flag");
+      }
+
+      // Non-plain-object payloads
+      for (const badRoot of [null, [], "raw-string", 42]) {
+        assert.deepEqual(validateConsultationInput(badRoot).fieldErrorCodes, { _form: "invalid_payload" });
+        assert.deepEqual(validateConsultationPayload(badRoot).fieldErrorCodes, { _form: "invalid_payload" });
+        assert.deepEqual(validateAttorneyReferralInput(badRoot).fieldErrorCodes, { _form: "invalid_payload" });
+        assert.deepEqual(validateAttorneyReferralPayload(badRoot).fieldErrorCodes, { _form: "invalid_payload" });
+      }
+
+      // Non-string values on consultation fields
+      const nonStrConsult = {
+        fullName: 12345,
+        contact: ["test@example.com"],
+        evaluationType: ["asylum"],
+        preferredLanguage: 99,
+        preferredLanguageOther: { text: "Portuguese" },
+        urgency: true,
+        deadlineDate: 20270101,
+        appointmentPreference: 1,
+        schedulingNote: ["hello"],
+      };
+      const cNonStr = validateConsultationInput(nonStrConsult);
+      const sNonStr = validateConsultationPayload(nonStrConsult);
+      assert.equal(cNonStr.valid, false);
+      assert.equal(sNonStr.valid, false);
+      assert.deepEqual(cNonStr.fieldErrorCodes, sNonStr.fieldErrorCodes);
+
+      // Non-string values on attorney referral fields + clientLanguageOther boundary
+      const nonStrAtt = {
+        attorneyName: 123,
+        firmName: ["Firm"],
+        attorneyEmail: { email: "a@b.com" },
+        attorneyPhone: 4752772906,
+        clientInitials: 402,
+        evaluationType: false,
+        clientLanguage: ["ht"],
+        clientLanguageOther: 999,
+        expeditedRequested: "maybe",
+        courtDeadline: 2027,
+        preferredSetting: ["virtual"],
+        referralNote: { note: "hi" },
+      };
+      const aNonStrClient = validateAttorneyReferralInput(nonStrAtt);
+      const aNonStrServer = validateAttorneyReferralPayload(nonStrAtt);
+      assert.equal(aNonStrClient.valid, false);
+      assert.equal(aNonStrServer.valid, false);
+      assert.deepEqual(aNonStrClient.fieldErrorCodes, aNonStrServer.fieldErrorCodes);
+
+      // schedulingNote HIPAA warning parity
+      const longNote = {
+        fullName: "Camille Laurent",
+        contact: "camille@example.com",
+        schedulingNote: "x".repeat(241),
+      };
+      const cNote = validateConsultationInput(longNote);
+      const sNote = validateConsultationPayload(longNote);
+      assert.equal(cNote.fieldErrorCodes.schedulingNote, "scheduling_note_too_long");
+      assert.equal(sNote.fieldErrorCodes.schedulingNote, "scheduling_note_too_long");
+      assert.match(cNote.fieldErrors.schedulingNote, /clinical history/i);
+      assert.equal(cNote.fieldErrors.schedulingNote, sNote.fieldErrors.schedulingNote);
+    });
+  });
+
+  describe("4. Design System, HTML/ARIA Integrity, Assets & i18n Completeness", () => {
+    it("defines all 16 Design Guide Part II hex tokens in styles/tokens.css", () => {
+      const requiredHexes = [
+        "#FAF7F2", "#F2ECE1", "#FFFFFF", "#182E29",
+        "#1E3A34", "#142824", "#E5EFEA", "#9E513B",
+        "#D9B89C", "#1C2422", "#4A5552", "#626E6A",
+        "#F5F1E9", "#B8C4BF", "#E3DDD2", "#C7BEB0",
+      ];
+      for (const hex of requiredHexes) {
+        assert.ok(tokensCss.includes(hex), `Missing token ${hex} in styles/tokens.css`);
+      }
+    });
+
+    it("loads Newsreader and Plus Jakarta Sans with display=swap and enforces calm reading & motion rules", () => {
+      assert.match(html, /fonts\.googleapis\.com\/css2\?family=Newsreader/);
+      assert.match(html, /Plus\+Jakarta\+Sans/);
+      assert.match(html, /display=swap/);
+      assert.match(mainCss, /max-width:\s*65ch/);
+      assert.match(mainCss, /@media\s*\(prefers-reduced-motion:\s*reduce\)/);
+      assert.match(mainCss, /scroll-margin-top:\s*var\(--header-height\)/);
+      assert.match(mainCss, /font-size:\s*16px/);
+    });
+
+    it("has all 10 sections, zero placeholders/e-commerce artifacts, zero duplicate IDs, and valid ARIA/label targets", () => {
+      for (const id of [
+        "top",
+        "why-it-matters",
+        "process",
+        "evaluations",
+        "for-attorneys",
+        "our-team",
+        "faq",
+        "contact",
+      ]) {
+        assert.ok(html.includes(`id="${id}"`), `Missing section #${id}`);
+      }
+      assert.ok(html.includes('class="trust-strip"'));
+      assert.ok(html.includes('class="site-footer"'));
+
+      const lower = html.toLowerCase();
+      for (const forbidden of ["lorem", "ipsum", "tbd", "shopping cart", "search within", "jamest", "eddie lake"]) {
+        assert.ok(!lower.includes(forbidden), `Forbidden placeholder/leak found: ${forbidden}`);
+      }
+
+      const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+      const idCounts = new Map();
+      for (const id of ids) idCounts.set(id, (idCounts.get(id) || 0) + 1);
+      const duplicates = [...idCounts.entries()].filter(([, count]) => count > 1);
+      assert.deepEqual(duplicates, [], `Duplicate IDs detected: ${JSON.stringify(duplicates)}`);
+
+      const idSet = new Set(ids);
+      for (const ref of [...html.matchAll(/\s(?:for|aria-controls|aria-labelledby)="([^"]+)"/g)].map((m) => m[1])) {
+        assert.ok(idSet.has(ref), `Dangling ID reference: ${ref}`);
+      }
+
+      const h1Count = [...html.matchAll(/<h1\b/gi)].length;
+      assert.equal(h1Count, 1, "Page must contain exactly one <h1>");
+    });
+
+    it("resolves every HTML data-i18n, placeholder, and aria-label key across en, fr, ht, and es", () => {
+      const attrs = [
+        /\sdata-i18n="([^"]+)"/g,
+        /\sdata-i18n-placeholder="([^"]+)"/g,
+        /\sdata-i18n-aria-label="([^"]+)"/g,
+      ];
+      for (const regex of attrs) {
+        const keys = [...new Set([...html.matchAll(regex)].map((m) => m[1]))];
+        for (const lang of ["en", "fr", "ht", "es"]) {
+          for (const key of keys) {
+            const value = key
+              .split(".")
+              .reduce(
+                (acc, part) =>
+                  acc && Object.prototype.hasOwnProperty.call(acc, part) ? acc[part] : undefined,
+                I18N_DICTIONARIES[lang]
+              );
+            assert.equal(typeof value, "string", `Missing i18n key ${key} for ${lang}`);
+            assert.ok(value.trim().length > 0, `Empty i18n key ${key} for ${lang}`);
+          }
+        }
+      }
+    });
+
+    it("defines localized strings in en, fr, ht, es for every server & client errorCode/fieldErrorCode and UI polish keys", () => {
+      const codes = new Set(["request_error"]);
+      for (const src of [validatorsSrc, routerSrc, apiClientSrc]) {
+        for (const m of src.matchAll(/(?:errorCode:\s*"([^"]+)"|fieldErrorCodes(?:\.[a-zA-Z0-9_]+|\[[^\]]+\])\s*=\s*"([^"]+)"|_form:\s*"([^"]+)")/g)) {
+          const code = m[1] || m[2] || m[3];
+          if (code && !code.includes(" ")) codes.add(code);
+        }
+      }
+      for (const suffix of [
+        "evaluation_type",
+        "preferred_language",
+        "urgency",
+        "appointment_preference",
+        "client_language",
+        "preferred_setting",
+      ]) {
+        codes.add(`invalid_${suffix}`);
+        codes.add(`unsupported_${suffix}`);
+      }
+
+      assert.ok(codes.size >= 40, "Expected full set of error codes");
+      for (const lang of ["en", "fr", "ht", "es"]) {
+        const errorsDict = I18N_DICTIONARIES[lang]?.forms?.feedback?.errors;
+        assert.ok(errorsDict, `Missing forms.feedback.errors for ${lang}`);
+        for (const code of codes) {
+          assert.equal(typeof errorsDict[code], "string", `Missing error i18n key ${code} for ${lang}`);
+          assert.ok(errorsDict[code].trim().length > 0, `Empty error i18n key ${code} for ${lang}`);
+        }
+        assert.ok(I18N_DICTIONARIES[lang]?.forms?.feedback?.estimatedResponse?.consultation);
+        assert.ok(I18N_DICTIONARIES[lang]?.forms?.feedback?.estimatedResponse?.attorney_referral);
+        assert.ok(I18N_DICTIONARIES[lang]?.forms?.feedback?.mailtoFollowUp);
+        assert.ok(I18N_DICTIONARIES[lang]?.footer?.links?.why);
+      }
+      assert.equal(I18N_DICTIONARIES.en.footer.links.why, "Why It Matters");
+    });
+
+    it("verifies hero floating badge has no negative overlap, placeholder styling exists, polish CSS/tokens match, and clientLanguageOther + focus traps are wired", () => {
+      // Zero negative overlap or absolute positioning on .hero-floating-badge
+      const heroBadgeBlock = mainCss.match(/\.hero-floating-badge\s*\{[^}]+\}/);
+      assert.ok(heroBadgeBlock, "Missing .hero-floating-badge rule");
+      assert.ok(!/margin-top:\s*-/.test(heroBadgeBlock[0]), "Hero floating badge must not use negative margin-top");
+      assert.ok(!/position:\s*absolute/.test(heroBadgeBlock[0]), "Hero floating badge must not use position: absolute");
+
+      // Explicit ::placeholder rule
+      assert.match(mainCss, /\.form-input::placeholder,\s*\.form-select::placeholder,\s*\.form-textarea::placeholder\s*\{[^}]*color:\s*var\(--text-muted\);[^}]*opacity:\s*1;/);
+
+      // 1180px desktop nav breakpoint & 44px footer links
+      assert.match(mainCss, /@media\s*\(min-width:\s*1180px\)\s*\{\s*\.primary-nav/);
+      assert.match(mainCss, /@media\s*\(min-width:\s*1180px\)\s*\{\s*\.mobile-menu-btn/);
+      const footerLinkBlock = mainCss.match(/\.footer-link\s*\{[^}]+\}/);
+      assert.ok(footerLinkBlock && /min-height:\s*44px;/.test(footerLinkBlock[0]));
+
+      // Design Guide clamp() tokens
+      assert.match(tokensCss, /--text-h1:\s*clamp\(2\.5rem,\s*4\.8vw,\s*4\.25rem\);/);
+      assert.match(tokensCss, /--text-h2:\s*clamp\(2rem,\s*3\.2vw,\s*3rem\);/);
+      assert.match(tokensCss, /--text-h3:\s*clamp\(1\.375rem,\s*2vw,\s*1\.75rem\);/);
+
+      // Attorney clientLanguageOther fields in both attorney forms & main.js bindings
+      assert.ok(html.includes('id="attSecLangOther"') && html.includes('id="contactAttLangOther"'));
+      assert.equal([...html.matchAll(/name="clientLanguageOther"/g)].length, 2);
+      assert.equal([...html.matchAll(/data-error-for="clientLanguageOther"/g)].length, 2);
+      assert.ok(mainJs.includes("attSecLangOtherWrap") && mainJs.includes("contactAttLangOtherWrap"));
+      assert.ok(mainJs.includes("clientLanguageManuallyEdited"));
+      assert.ok(mainJs.includes("trapFocusInContainer(drawer, event)"));
+      assert.ok(mainJs.includes("trapFocusInContainer(backdrop, event)"));
+      assert.ok(mainJs.includes("refreshVisibleFormFeedback()"));
+    });
+  });
+
+  describe("5. WCAG AA / AAA Contrast Verification", () => {
+    it("verifies all defined token & UI color pairs meet WCAG AA (>=4.5:1) / AAA (>=7.0:1)", () => {
+      const checks = [
+        ["Primary text on Warm Alabaster", "#1C2422", "#FAF7F2", 7.0],
+        ["Primary text on Soft Parchment", "#1C2422", "#F2ECE1", 7.0],
+        ["Primary text on Pure Paper", "#1C2422", "#FFFFFF", 7.0],
+        ["Secondary text on Warm Alabaster", "#4A5552", "#FAF7F2", 7.0],
+        ["Secondary text on Soft Parchment", "#4A5552", "#F2ECE1", 4.5],
+        ["Muted text on Warm Alabaster", "#626E6A", "#FAF7F2", 4.5],
+        ["Muted text on Soft Parchment", "#626E6A", "#F2ECE1", 4.5],
+        ["Muted text on Pure Paper", "#626E6A", "#FFFFFF", 4.5],
+        ["Brand primary on Warm Alabaster", "#1E3A34", "#FAF7F2", 7.0],
+        ["Brand primary on Mist Sage pill", "#1E3A34", "#E5EFEA", 7.0],
+        ["Warm Clay on Warm Alabaster", "#9E513B", "#FAF7F2", 4.5],
+        ["Warm Clay on Soft Parchment", "#9E513B", "#F2ECE1", 4.5],
+        ["Warm Clay on Pure Paper", "#9E513B", "#FFFFFF", 4.5],
+        ["Button primary text", "#FAF7F2", "#1E3A34", 7.0],
+        ["Button primary hover text", "#FAF7F2", "#142824", 7.0],
+        ["Button on dark", "#182E29", "#FAF7F2", 7.0],
+        ["Warm Ivory on Sanctuary Pine", "#F5F1E9", "#182E29", 7.0],
+        ["Soft Mist on Sanctuary Pine", "#B8C4BF", "#182E29", 7.0],
+        ["Soft Mist on Dark Card", "#B8C4BF", "#203B34", 4.5],
+        ["Sand Gold on Sanctuary Pine", "#D9B89C", "#182E29", 7.0],
+        ["Sand Gold on Dark Card", "#D9B89C", "#203B34", 4.5],
+        ["Light error text on Pure Paper", "#832917", "#FFFFFF", 7.0],
+        ["Light error text on error bg", "#832917", "#FCF1EE", 7.0],
+        ["Light success text on success bg", "#142824", "#E5EFEA", 7.0],
+        ["Dark field error on Dark Card", "#FFD2C7", "#203B34", 7.0],
+        ["Dark status error box", "#FFE4DD", "#3D1F1A", 7.0],
+        ["Dark status success box", "#1C2422", "#FAF7F2", 7.0],
+      ];
+
+      for (const [label, fg, bg, minRatio] of checks) {
+        const ratio = contrastRatio(fg, bg);
+        assert.ok(ratio >= minRatio, `${label} contrast ${ratio.toFixed(2)}:1 < ${minRatio}:1`);
+      }
+
+      const hipaaDarkBg = blendRgba([255, 255, 255], 0.06, hexToRgb("#203B34"));
+      assert.ok(contrastRatio("#B8C4BF", hipaaDarkBg) >= 4.5);
+
+      const darkInputBg = blendRgba(hexToRgb("#FAF7F2"), 0.96, hexToRgb("#203B34"));
+      assert.ok(contrastRatio("#1C2422", darkInputBg) >= 7.0);
+
+      // ::placeholder (#626E6A) WCAG AA (>= 4.5:1) across light, focus, invalid, and dark-section inputs
+      for (const [label, bg] of [
+        ["Placeholder on light input (#FAF7F2)", "#FAF7F2"],
+        ["Placeholder on focused input (#FFFFFF)", "#FFFFFF"],
+        ["Placeholder on invalid input (#FCF1EE)", "#FCF1EE"],
+        ["Placeholder on dark card input", darkInputBg],
+      ]) {
+        const ratio = contrastRatio("#626E6A", bg);
+        assert.ok(ratio >= 4.5, `${label} contrast ${ratio.toFixed(2)}:1 < 4.5:1`);
+      }
+    });
+  });
+});
