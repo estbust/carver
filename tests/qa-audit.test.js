@@ -113,6 +113,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
   let tokensCss;
   let mainCss;
   let mainJs;
+  let i18nSrc;
   let validatorsSrc;
   let routerSrc;
   let apiClientSrc;
@@ -134,6 +135,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
     tokensCss = await fs.readFile(path.join(rootDir, "styles", "tokens.css"), "utf8");
     mainCss = await fs.readFile(path.join(rootDir, "styles", "main.css"), "utf8");
     mainJs = await fs.readFile(path.join(rootDir, "scripts", "main.js"), "utf8");
+    i18nSrc = await fs.readFile(path.join(rootDir, "scripts", "i18n.js"), "utf8");
     validatorsSrc = await fs.readFile(path.join(rootDir, "backend", "validators.js"), "utf8");
     routerSrc = await fs.readFile(path.join(rootDir, "backend", "router.js"), "utf8");
     apiClientSrc = await fs.readFile(path.join(rootDir, "scripts", "api-client.js"), "utf8");
@@ -168,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261129g", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261129g", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261129g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261129h", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129h", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129h", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -180,9 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261129g"));
-      assert.ok(html.includes("styles/main.css?v=20261129g"));
-      assert.ok(html.includes("scripts/main.js?v=20261129g"));
+      assert.ok(html.includes("styles/tokens.css?v=20261129h"));
+      assert.ok(html.includes("styles/main.css?v=20261129h"));
+      assert.ok(html.includes("scripts/main.js?v=20261129h"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261129h"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261129h"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -706,6 +710,39 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.ok(I18N_DICTIONARIES[lang]?.footer?.links?.why);
       }
       assert.equal(I18N_DICTIONARIES.en.footer.links.why, "Why It Matters");
+    });
+
+    it("enforces Connecticut-only licensure compliance across index.html and all 4 i18n languages", () => {
+      const forbiddenOutOfStateTerms = [
+        "nationwide",
+        "across the u.s.",
+        "partout aux états-unis",
+        "nan tout etazini",
+        "en todo el país",
+      ];
+
+      const htmlLower = html.toLowerCase();
+      const i18nLower = i18nSrc.toLowerCase();
+      for (const term of forbiddenOutOfStateTerms) {
+        assert.ok(!htmlLower.includes(term), `Out-of-state licensure term "${term}" found in index.html`);
+        assert.ok(!i18nLower.includes(term), `Out-of-state licensure term "${term}" found in scripts/i18n.js`);
+      }
+
+      assert.match(html, /data-i18n="attorneys\.subtitle">[\s\S]*?Connecticut[\s\S]*?<\/p>/);
+      assert.match(html, /data-i18n="faq\.items\.1\.a">[\s\S]*?Connecticut[\s\S]*?<\/p>/);
+
+      for (const lang of ["en", "fr", "ht", "es"]) {
+        const subtitle = I18N_DICTIONARIES[lang]?.attorneys?.subtitle || "";
+        const faqAnswer = I18N_DICTIONARIES[lang]?.faq?.items?.[1]?.a || "";
+        assert.ok(
+          subtitle.includes("Connecticut"),
+          `attorneys.subtitle must mention Connecticut for ${lang}`
+        );
+        assert.ok(
+          faqAnswer.includes("Connecticut"),
+          `faq.items[1].a must mention Connecticut for ${lang}`
+        );
+      }
     });
 
     it("verifies hero floating badge has no negative overlap, placeholder styling exists, polish CSS/tokens match, and clientLanguageOther + focus traps are wired", () => {

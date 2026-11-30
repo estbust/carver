@@ -148,7 +148,7 @@ export const I18N_DICTIONARIES = {
       titleStart: "Court-ready evaluations",
       titleAccent: "your legal team can rely on.",
       subtitle:
-        "We partner directly with immigration law firms across Connecticut and nationwide to deliver thorough, defensible clinical evaluations on schedule.",
+        "We partner directly with immigration law firms across Connecticut to deliver thorough, defensible clinical evaluations—in person in Fairfield or via telehealth—on schedule.",
       check1: "Thorough clinical assessments authored by licensed clinicians (LCSW, LMSW, LPC-A).",
       check2: "Trauma-informed interviews that protect client well-being while capturing essential clinical detail.",
       check3: "Expedited turnaround available for urgent hearings and filing deadlines.",
@@ -216,7 +216,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "Can I complete my psychological evaluation virtually?",
-          a: "Yes. You may meet with your evaluator either in person at our Fairfield, Connecticut office or virtually via secure telehealth from the comfort and privacy of your home.",
+          a: "Yes. You may meet with your evaluator either in person at our Fairfield, Connecticut office or virtually via secure telehealth from the comfort and privacy of your home in Connecticut.",
         },
         {
           q: "How long does the evaluation take, and do you offer expedited reports?",
@@ -551,7 +551,7 @@ export const I18N_DICTIONARIES = {
       titleStart: "Des évaluations prêtes pour la cour",
       titleAccent: "sur lesquelles votre cabinet peut compter.",
       subtitle:
-        "Nous collaborons directement avec les cabinets d'avocats au Connecticut et partout aux États-Unis pour fournir des rapports rigoureux dans les délais.",
+        "Nous collaborons directement avec les cabinets d'avocats spécialisés en immigration au Connecticut pour fournir des évaluations cliniques rigoureuses dans les délais, en personne à Fairfield ou par téléconsultation.",
       check1: "Évaluations cliniques approfondies rédigées par des cliniciennes agréées (LCSW, LMSW, LPC-A).",
       check2: "Entretiens sensibles aux traumatismes préservant le bien-être du client tout en recueillant les éléments cliniques clés.",
       check3: "Délais accélérés disponibles pour les audiences urgentes et les échéances de dépôt.",
@@ -618,7 +618,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "Puis-je effectuer mon évaluation psychologique à distance ?",
-          a: "Oui. Vous pouvez rencontrer votre évaluatrice en personne à notre bureau de Fairfield, CT ou en ligne par télésanté sécurisée depuis chez vous.",
+          a: "Oui. Vous pouvez rencontrer votre évaluatrice en personne à notre bureau de Fairfield, CT ou en ligne par télésanté sécurisée depuis chez vous au Connecticut.",
         },
         {
           q: "Combien de temps dure l'évaluation et proposez-vous un traitement accéléré ?",
@@ -953,7 +953,7 @@ export const I18N_DICTIONARIES = {
       titleStart: "Evalyasyon prè pou tribinal",
       titleAccent: "ekip legal ou ka fè konfyans.",
       subtitle:
-        "Nou travay dirèkteman ak kabinè avoka imigrasyon nan Connecticut ak nan tout Etazini pou livre rapò solid alè.",
+        "Nou travay dirèkteman ak kabinè avoka imigrasyon nan Connecticut pou livre evalyasyon klinik solid alè, an pèsòn nan Fairfield oswa pa tele-sante.",
       check1: "Evalyasyon klinik pwofon ki ekri pa klinisyèn lisansye (LCSW, LMSW, LPC-A).",
       check2: "Entèvyou ki respekte chòk pou pwoteje byennèt kliyan an pandan n ap rasanble detay klinik esansyèl yo.",
       check3: "Opsyon delè rapid disponib pou odyans ijan ak dat limit tribinal.",
@@ -1020,7 +1020,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "Èske m ka fè evalyasyon sikolojik la anliy?",
-          a: "Wi. Ou ka rankontre nou an pèsòn nan biwo Fairfield, CT nou an oswa anliy pa videyo sekirize lakay ou.",
+          a: "Wi. Ou ka rankontre nou an pèsòn nan biwo Fairfield, CT nou an oswa anliy pa videyo sekirize lakay ou nan Connecticut.",
         },
         {
           q: "Konbyen tan evalyasyon an pran, epi èske gen opsyon rapid?",
@@ -1355,7 +1355,7 @@ export const I18N_DICTIONARIES = {
       titleStart: "Evaluaciones listas para la corte",
       titleAccent: "en las que su firma puede confiar.",
       subtitle:
-        "Colaboramos directamente con firmas de inmigración en Connecticut y en todo el país para entregar evaluaciones clínicas sólidas a tiempo.",
+        "Colaboramos directamente con firmas de derecho migratorio en Connecticut para entregar evaluaciones clínicas sólidas a tiempo, presencialmente en Fairfield o mediante telesalud.",
       check1: "Evaluaciones clínicas exhaustivas redactadas por profesionales con licencia (LCSW, LMSW, LPC-A).",
       check2: "Entrevistas informadas en trauma que cuidan al cliente mientras recopilan el detalle clínico esencial.",
       check3: "Entrega acelerada disponible para audiencias urgentes y fechas límite de presentación.",
@@ -1422,7 +1422,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "¿Puedo realizar mi evaluación psicológica de manera virtual?",
-          a: "Sí. Puede reunirse con su evaluadora en persona en nuestra oficina de Fairfield, CT o virtualmente por telesalud segura desde su hogar.",
+          a: "Sí. Puede reunirse con su evaluadora en persona en nuestra oficina de Fairfield, CT o virtualmente por telesalud segura desde su hogar en Connecticut.",
         },
         {
           q: "¿Cuánto tiempo toma la evaluación y ofrecen informes urgentes?",
