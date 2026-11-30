@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261129i", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261129i", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261129i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261129j", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261129j", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261129j", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261129i"));
-      assert.ok(html.includes("styles/main.css?v=20261129i"));
-      assert.ok(html.includes("scripts/main.js?v=20261129i"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261129i"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261129i"));
+      assert.ok(html.includes("styles/tokens.css?v=20261129j"));
+      assert.ok(html.includes("styles/main.css?v=20261129j"));
+      assert.ok(html.includes("scripts/main.js?v=20261129j"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261129j"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261129j"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -930,8 +930,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       for (const selector of [
         "\\.lang-menu\\[hidden\\]",
         "\\.mobile-drawer\\[hidden\\]",
-        "\\.eval-tabpanel\\[hidden\\]",
-        "\\.eval-acc-panel\\[hidden\\]",
+        "\\.eval-panel\\[hidden\\]",
         "\\.faq-answer\\[hidden\\]",
         "\\.form-status-box\\[hidden\\]",
         "\\.modal-backdrop\\[hidden\\]",
@@ -967,6 +966,95 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.ok(mainJs.includes(`schedulingNote: ""`));
       assert.ok(mainJs.includes(`urgency === "upcoming-deadline" || urgency === "expedited"`));
       assert.ok(mainJs.includes(`preferredLanguage === "other"`));
+    });
+
+    it("verifies unified single-source DOM uniqueness in Section 6 (#evaluations), responsive CSS Grid & [hidden] rules, and JS initEvaluations()", () => {
+      const evalSectionMatch = html.match(/<section[^>]*id="evaluations"[\s\S]*?<\/section>/);
+      assert.ok(evalSectionMatch, "Missing #evaluations section");
+      const evalSectionHtml = evalSectionMatch[0];
+
+      assert.equal([...evalSectionHtml.matchAll(/class="eval-showcase\b[^"]*"/g)].length, 1);
+      assert.ok(evalSectionHtml.includes(`id="evaluationsShowcase"`), "Missing #evaluationsShowcase");
+
+      for (const legacyClass of [
+        "eval-tabs-desktop",
+        "eval-accordion-mobile",
+        "eval-tabpanel",
+        "eval-acc-panel",
+        "eval-tab-btn",
+        "eval-acc-trigger",
+      ]) {
+        assert.ok(!html.includes(legacyClass), `Legacy class ${legacyClass} must not exist in index.html`);
+        assert.ok(!mainCss.includes(legacyClass), `Legacy class ${legacyClass} must not exist in styles/main.css`);
+        assert.ok(!mainJs.includes(legacyClass), `Legacy class ${legacyClass} must not exist in scripts/main.js`);
+      }
+
+      assert.equal([...evalSectionHtml.matchAll(/class="eval-trigger"/g)].length, 5, "Expected exactly 5 .eval-trigger buttons");
+      assert.equal([...evalSectionHtml.matchAll(/class="eval-panel"/g)].length, 5, "Expected exactly 5 .eval-panel regions");
+      assert.equal([...evalSectionHtml.matchAll(/role="region"/g)].length, 5, "Expected exactly 5 role=region panels");
+      assert.equal([...evalSectionHtml.matchAll(/data-book-eval="/g)].length, 5, "Expected exactly 5 [data-book-eval] CTAs");
+
+      const evalKeys = ["extreme-hardship", "asylum", "vawa", "u-visa", "t-visa"];
+      for (const key of evalKeys) {
+        const triggerMatches = [
+          ...evalSectionHtml.matchAll(new RegExp(`<button[^>]*class="eval-trigger"[^>]*data-eval="${key}"[^>]*>`, "g")),
+        ];
+        assert.equal(triggerMatches.length, 1, `Expected exactly 1 .eval-trigger for ${key}`);
+        assert.ok(triggerMatches[0][0].includes(`id="eval-tab-${key}"`));
+        assert.ok(triggerMatches[0][0].includes(`aria-controls="eval-panel-${key}"`));
+        assert.ok(
+          triggerMatches[0][0].includes(`aria-expanded="${key === "extreme-hardship" ? "true" : "false"}"`),
+          `Unexpected initial aria-expanded for ${key}`
+        );
+
+        const panelMatches = [
+          ...evalSectionHtml.matchAll(new RegExp(`<div[^>]*class="eval-panel"[^>]*data-eval-panel="${key}"[^>]*>`, "g")),
+        ];
+        assert.equal(panelMatches.length, 1, `Expected exactly 1 .eval-panel for ${key}`);
+        assert.ok(panelMatches[0][0].includes(`id="eval-panel-${key}"`));
+        assert.ok(panelMatches[0][0].includes(`role="region"`));
+        assert.ok(panelMatches[0][0].includes(`aria-labelledby="eval-tab-${key}"`));
+        if (key === "extreme-hardship") {
+          assert.ok(!/\bhidden\b/.test(panelMatches[0][0]), "extreme-hardship panel must be visible by default");
+        } else {
+          assert.ok(/\bhidden\b/.test(panelMatches[0][0]), `${key} panel must be hidden by default`);
+        }
+
+        const ctaMatches = [...evalSectionHtml.matchAll(new RegExp(`data-book-eval="${key}"`, "g"))];
+        assert.equal(ctaMatches.length, 1, `Expected exactly 1 [data-book-eval] button for ${key}`);
+      }
+
+      // CSS Grid >= 900px + .eval-panel[hidden] specificity
+      assert.match(mainCss, /\.eval-panel\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+      const desktopEvalMedia = mainCss.match(/@media\s*\(min-width:\s*900px\)\s*\{\s*\.eval-showcase\s*\{[\s\S]*?\.eval-panel-footer\s*\{[^}]*\}\s*\}/);
+      assert.ok(desktopEvalMedia, "Missing @media (min-width: 900px) evaluation grid block");
+      const desktopCss = desktopEvalMedia[0];
+      assert.match(desktopCss, /grid-template-columns:\s*minmax\(260px,\s*4fr\)\s*minmax\(0,\s*8fr\);/);
+      assert.match(desktopCss, /grid-template-rows:\s*repeat\(5,\s*auto\);/);
+      for (let i = 1; i <= 5; i += 1) {
+        assert.match(desktopCss, new RegExp(`\\.eval-trigger:nth-of-type\\(${i}\\)\\s*\\{\\s*grid-row:\\s*${i};\\s*\\}`));
+      }
+      const desktopPanelRule = desktopCss.match(/\.eval-panel\s*\{[^}]+\}/);
+      assert.ok(desktopPanelRule, "Missing desktop .eval-panel rule");
+      assert.match(desktopPanelRule[0], /grid-column:\s*2;/);
+      assert.match(desktopPanelRule[0], /grid-row:\s*1\s*\/\s*6;/);
+      assert.ok(!/\bdisplay\s*:/.test(desktopPanelRule[0]), "Desktop .eval-panel must not redeclare display and override [hidden]");
+
+      // JS initEvaluations() behavior
+      const initEvalMatch = mainJs.match(/function initEvaluations\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(initEvalMatch, "Missing initEvaluations() in scripts/main.js");
+      const initEvalFn = initEvalMatch[0];
+      assert.ok(initEvalFn.includes(`window.matchMedia("(min-width: 900px)")`));
+      assert.ok(initEvalFn.includes("const activateEvaluation ="));
+      assert.ok(initEvalFn.includes("const collapseAllEvaluations ="));
+      assert.ok(initEvalFn.includes("const ensureDesktopPanelOpen ="));
+      assert.ok(initEvalFn.includes("if (!desktopMedia.matches && isExpanded) {") && initEvalFn.includes("collapseAllEvaluations();"));
+      assert.ok(initEvalFn.includes(`desktopMedia.addEventListener("change", ensureDesktopPanelOpen)`));
+      assert.ok(initEvalFn.includes("ensureDesktopPanelOpen();"));
+      assert.ok(initEvalFn.includes(`event.key === "ArrowDown"`) && initEvalFn.includes(`event.key === "ArrowUp"`));
+      assert.ok(initEvalFn.includes(`event.key === "Home"`) && initEvalFn.includes(`event.key === "End"`));
+      assert.ok(initEvalFn.includes(`document.querySelectorAll("[data-jump-eval]")`));
+      assert.ok(initEvalFn.includes("activateEvaluation(evalKey);"));
     });
   });
 

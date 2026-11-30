@@ -19,8 +19,8 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="styles/tokens.css?v=20261129i" />
-    <link rel="stylesheet" href="styles/main.css?v=20261129i" />
+    <link rel="stylesheet" href="styles/tokens.css?v=20261129j" />
+    <link rel="stylesheet" href="styles/main.css?v=20261129j" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">
@@ -500,464 +500,317 @@
             </p>
           </div>
 
-          <!-- Desktop Vertical Sidebar Tabs -->
-          <div class="eval-tabs-desktop reveal">
-            <div
-              class="eval-tablist"
-              role="tablist"
-              aria-orientation="vertical"
-              data-i18n-aria-label="evaluations.tabLabel"
-              aria-label="Evaluation Categories"
+          <!-- Unified Responsive Evaluation Showcase (Accordion < 900px, Split Tabs >= 900px) -->
+          <div class="eval-showcase reveal" id="evaluationsShowcase">
+            <button
+              type="button"
+              class="eval-trigger"
+              id="eval-tab-extreme-hardship"
+              aria-expanded="true"
+              aria-controls="eval-panel-extreme-hardship"
+              data-eval="extreme-hardship"
             >
-              <button
-                type="button"
-                class="eval-tab-btn"
-                role="tab"
-                id="tab-extreme-hardship"
-                aria-selected="true"
-                aria-controls="panel-extreme-hardship"
-                data-eval="extreme-hardship"
-                tabindex="0"
-              >
+              <span class="eval-trigger-text">
                 <span class="eval-tab-title" data-i18n="evaluations.items.extreme-hardship.title">
                   Extreme &amp; Exceptional Hardship
                 </span>
                 <span class="eval-tab-tag" data-i18n="evaluations.items.extreme-hardship.tag">
                   Waivers · Qualifying Relatives
                 </span>
-              </button>
+              </span>
+              <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" x2="12" y1="5" y2="19" />
+                <line x1="5" x2="19" y1="12" y2="12" />
+              </svg>
+            </button>
+            <div
+              class="eval-panel"
+              id="eval-panel-extreme-hardship"
+              role="region"
+              aria-labelledby="eval-tab-extreme-hardship"
+              data-eval-panel="extreme-hardship"
+            >
+              <div>
+                <div class="eval-panel-head">
+                  <h3 class="h3-card" data-i18n="evaluations.items.extreme-hardship.title">
+                    Extreme &amp; Exceptional Hardship
+                  </h3>
+                  <span class="pill pill-warm" data-i18n="evaluations.items.extreme-hardship.tag">
+                    Waivers · Qualifying Relatives
+                  </span>
+                </div>
+                <p class="eval-panel-desc" data-i18n="evaluations.items.extreme-hardship.desc">
+                  Explains the significant physical, mental, or emotional harm a U.S. citizen or lawful permanent resident relative would face if separated from their loved one or forced to relocate.
+                </p>
+                <div class="eval-panel-meta">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span data-i18n="evaluations.items.extreme-hardship.note">
+                    Completed with the qualifying U.S. citizen or lawful permanent resident relative in the United States (I-601, I-601A, or Cancellation of Removal waivers).
+                  </span>
+                </div>
+              </div>
+              <div class="eval-panel-footer">
+                <span class="meta-text" data-i18n="evaluations.ctaPrefix">
+                  Not sure which evaluation applies to your case?
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-book-eval="extreme-hardship"
+                  data-i18n="evaluations.ctaLink"
+                >
+                  Book a free consultation →
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                class="eval-tab-btn"
-                role="tab"
-                id="tab-asylum"
-                aria-selected="false"
-                aria-controls="panel-asylum"
-                data-eval="asylum"
-                tabindex="-1"
-              >
+            <button
+              type="button"
+              class="eval-trigger"
+              id="eval-tab-asylum"
+              aria-expanded="false"
+              aria-controls="eval-panel-asylum"
+              data-eval="asylum"
+            >
+              <span class="eval-trigger-text">
                 <span class="eval-tab-title" data-i18n="evaluations.items.asylum.title">Asylum</span>
                 <span class="eval-tab-tag" data-i18n="evaluations.items.asylum.tag">
                   Persecution &amp; Fear of Return
                 </span>
-              </button>
+              </span>
+              <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" x2="12" y1="5" y2="19" />
+                <line x1="5" x2="19" y1="12" y2="12" />
+              </svg>
+            </button>
+            <div
+              class="eval-panel"
+              id="eval-panel-asylum"
+              role="region"
+              aria-labelledby="eval-tab-asylum"
+              data-eval-panel="asylum"
+              hidden
+            >
+              <div>
+                <div class="eval-panel-head">
+                  <h3 class="h3-card" data-i18n="evaluations.items.asylum.title">Asylum</h3>
+                  <span class="pill pill-warm" data-i18n="evaluations.items.asylum.tag">
+                    Persecution &amp; Fear of Return
+                  </span>
+                </div>
+                <p class="eval-panel-desc" data-i18n="evaluations.items.asylum.desc">
+                  Documents the lasting psychological impact of oppression, deprivation, or persecution based on race, religion, nationality, political opinion, or membership in a particular social group—supporting a well-founded fear of return.
+                </p>
+                <div class="eval-panel-meta">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span data-i18n="evaluations.items.asylum.note">
+                    Assesses trauma-related symptoms such as PTSD, anxiety, and depression linked to past persecution and fear of future harm.
+                  </span>
+                </div>
+              </div>
+              <div class="eval-panel-footer">
+                <span class="meta-text" data-i18n="evaluations.ctaPrefix">
+                  Not sure which evaluation applies to your case?
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-book-eval="asylum"
+                  data-i18n="evaluations.ctaLink"
+                >
+                  Book a free consultation →
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                class="eval-tab-btn"
-                role="tab"
-                id="tab-vawa"
-                aria-selected="false"
-                aria-controls="panel-vawa"
-                data-eval="vawa"
-                tabindex="-1"
-              >
+            <button
+              type="button"
+              class="eval-trigger"
+              id="eval-tab-vawa"
+              aria-expanded="false"
+              aria-controls="eval-panel-vawa"
+              data-eval="vawa"
+            >
+              <span class="eval-trigger-text">
                 <span class="eval-tab-title" data-i18n="evaluations.items.vawa.title">VAWA</span>
                 <span class="eval-tab-tag" data-i18n="evaluations.items.vawa.tag">
                   Violence Against Women Act
                 </span>
-              </button>
+              </span>
+              <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" x2="12" y1="5" y2="19" />
+                <line x1="5" x2="19" y1="12" y2="12" />
+              </svg>
+            </button>
+            <div
+              class="eval-panel"
+              id="eval-panel-vawa"
+              role="region"
+              aria-labelledby="eval-tab-vawa"
+              data-eval-panel="vawa"
+              hidden
+            >
+              <div>
+                <div class="eval-panel-head">
+                  <h3 class="h3-card" data-i18n="evaluations.items.vawa.title">VAWA</h3>
+                  <span class="pill pill-warm" data-i18n="evaluations.items.vawa.tag">
+                    Violence Against Women Act
+                  </span>
+                </div>
+                <p class="eval-panel-desc" data-i18n="evaluations.items.vawa.desc">
+                  Provides a safe, trauma-informed evaluation for survivors of mental, emotional, or physical abuse by a U.S. citizen or resident spouse or family member who are petitioning for independent legal status.
+                </p>
+                <div class="eval-panel-meta">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span data-i18n="evaluations.items.vawa.note">
+                    Conducted at your pace with trauma-informed pacing, honoring confidentiality and emotional safety throughout.
+                  </span>
+                </div>
+              </div>
+              <div class="eval-panel-footer">
+                <span class="meta-text" data-i18n="evaluations.ctaPrefix">
+                  Not sure which evaluation applies to your case?
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-book-eval="vawa"
+                  data-i18n="evaluations.ctaLink"
+                >
+                  Book a free consultation →
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                class="eval-tab-btn"
-                role="tab"
-                id="tab-u-visa"
-                aria-selected="false"
-                aria-controls="panel-u-visa"
-                data-eval="u-visa"
-                tabindex="-1"
-              >
+            <button
+              type="button"
+              class="eval-trigger"
+              id="eval-tab-u-visa"
+              aria-expanded="false"
+              aria-controls="eval-panel-u-visa"
+              data-eval="u-visa"
+            >
+              <span class="eval-trigger-text">
                 <span class="eval-tab-title" data-i18n="evaluations.items.u-visa.title">U-Visa</span>
                 <span class="eval-tab-tag" data-i18n="evaluations.items.u-visa.tag">Crime Survivors</span>
-              </button>
+              </span>
+              <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" x2="12" y1="5" y2="19" />
+                <line x1="5" x2="19" y1="12" y2="12" />
+              </svg>
+            </button>
+            <div
+              class="eval-panel"
+              id="eval-panel-u-visa"
+              role="region"
+              aria-labelledby="eval-tab-u-visa"
+              data-eval-panel="u-visa"
+              hidden
+            >
+              <div>
+                <div class="eval-panel-head">
+                  <h3 class="h3-card" data-i18n="evaluations.items.u-visa.title">U-Visa</h3>
+                  <span class="pill pill-warm" data-i18n="evaluations.items.u-visa.tag">
+                    Crime Survivors
+                  </span>
+                </div>
+                <p class="eval-panel-desc" data-i18n="evaluations.items.u-visa.desc">
+                  Assesses the substantial physical or psychological trauma suffered by victims of qualifying crimes committed within the United States to support their U-Visa petition.
+                </p>
+                <div class="eval-panel-meta">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span data-i18n="evaluations.items.u-visa.note">
+                    Documents clinical symptom severity, functional impact on daily life, and ongoing recovery needs.
+                  </span>
+                </div>
+              </div>
+              <div class="eval-panel-footer">
+                <span class="meta-text" data-i18n="evaluations.ctaPrefix">
+                  Not sure which evaluation applies to your case?
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-book-eval="u-visa"
+                  data-i18n="evaluations.ctaLink"
+                >
+                  Book a free consultation →
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                class="eval-tab-btn"
-                role="tab"
-                id="tab-t-visa"
-                aria-selected="false"
-                aria-controls="panel-t-visa"
-                data-eval="t-visa"
-                tabindex="-1"
-              >
+            <button
+              type="button"
+              class="eval-trigger"
+              id="eval-tab-t-visa"
+              aria-expanded="false"
+              aria-controls="eval-panel-t-visa"
+              data-eval="t-visa"
+            >
+              <span class="eval-trigger-text">
                 <span class="eval-tab-title" data-i18n="evaluations.items.t-visa.title">T-Visa</span>
                 <span class="eval-tab-tag" data-i18n="evaluations.items.t-visa.tag">Trafficking Survivors</span>
-              </button>
-            </div>
-
-            <div class="eval-tabpanels">
-              <div
-                class="eval-tabpanel"
-                role="tabpanel"
-                id="panel-extreme-hardship"
-                aria-labelledby="tab-extreme-hardship"
-                data-eval-panel="extreme-hardship"
-              >
-                <div>
-                  <div class="eval-panel-head">
-                    <h3 class="h3-card" data-i18n="evaluations.items.extreme-hardship.title">
-                      Extreme &amp; Exceptional Hardship
-                    </h3>
-                    <span class="pill pill-warm" data-i18n="evaluations.items.extreme-hardship.tag">
-                      Waivers · Qualifying Relatives
-                    </span>
-                  </div>
-                  <p class="eval-panel-desc" data-i18n="evaluations.items.extreme-hardship.desc">
-                    Explains the significant physical, mental, or emotional harm a U.S. citizen or lawful permanent resident relative would face if separated from their loved one or forced to relocate.
-                  </p>
-                  <div class="eval-panel-meta">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 16v-4" />
-                      <path d="M12 8h.01" />
-                    </svg>
-                    <span data-i18n="evaluations.items.extreme-hardship.note">
-                      Completed with the qualifying U.S. citizen or lawful permanent resident relative in the United States (I-601, I-601A, or Cancellation of Removal waivers).
-                    </span>
-                  </div>
-                </div>
-                <div class="eval-panel-footer">
-                  <span class="meta-text" data-i18n="evaluations.ctaPrefix">
-                    Not sure which evaluation applies to your case?
+              </span>
+              <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" x2="12" y1="5" y2="19" />
+                <line x1="5" x2="19" y1="12" y2="12" />
+              </svg>
+            </button>
+            <div
+              class="eval-panel"
+              id="eval-panel-t-visa"
+              role="region"
+              aria-labelledby="eval-tab-t-visa"
+              data-eval-panel="t-visa"
+              hidden
+            >
+              <div>
+                <div class="eval-panel-head">
+                  <h3 class="h3-card" data-i18n="evaluations.items.t-visa.title">T-Visa</h3>
+                  <span class="pill pill-warm" data-i18n="evaluations.items.t-visa.tag">
+                    Trafficking Survivors
                   </span>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    data-book-eval="extreme-hardship"
-                    data-i18n="evaluations.ctaLink"
-                  >
-                    Book a free consultation →
-                  </button>
                 </div>
-              </div>
-
-              <div
-                class="eval-tabpanel"
-                role="tabpanel"
-                id="panel-asylum"
-                aria-labelledby="tab-asylum"
-                data-eval-panel="asylum"
-                hidden
-              >
-                <div>
-                  <div class="eval-panel-head">
-                    <h3 class="h3-card" data-i18n="evaluations.items.asylum.title">Asylum</h3>
-                    <span class="pill pill-warm" data-i18n="evaluations.items.asylum.tag">
-                      Persecution &amp; Fear of Return
-                    </span>
-                  </div>
-                  <p class="eval-panel-desc" data-i18n="evaluations.items.asylum.desc">
-                    Documents the lasting psychological impact of oppression, deprivation, or persecution based on race, religion, nationality, political opinion, or membership in a particular social group—supporting a well-founded fear of return.
-                  </p>
-                  <div class="eval-panel-meta">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 16v-4" />
-                      <path d="M12 8h.01" />
-                    </svg>
-                    <span data-i18n="evaluations.items.asylum.note">
-                      Assesses trauma-related symptoms such as PTSD, anxiety, and depression linked to past persecution and fear of future harm.
-                    </span>
-                  </div>
-                </div>
-                <div class="eval-panel-footer">
-                  <span class="meta-text" data-i18n="evaluations.ctaPrefix">
-                    Not sure which evaluation applies to your case?
-                  </span>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    data-book-eval="asylum"
-                    data-i18n="evaluations.ctaLink"
-                  >
-                    Book a free consultation →
-                  </button>
-                </div>
-              </div>
-
-              <div
-                class="eval-tabpanel"
-                role="tabpanel"
-                id="panel-vawa"
-                aria-labelledby="tab-vawa"
-                data-eval-panel="vawa"
-                hidden
-              >
-                <div>
-                  <div class="eval-panel-head">
-                    <h3 class="h3-card" data-i18n="evaluations.items.vawa.title">VAWA</h3>
-                    <span class="pill pill-warm" data-i18n="evaluations.items.vawa.tag">
-                      Violence Against Women Act
-                    </span>
-                  </div>
-                  <p class="eval-panel-desc" data-i18n="evaluations.items.vawa.desc">
-                    Provides a safe, trauma-informed evaluation for survivors of mental, emotional, or physical abuse by a U.S. citizen or resident spouse or family member who are petitioning for independent legal status.
-                  </p>
-                  <div class="eval-panel-meta">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 16v-4" />
-                      <path d="M12 8h.01" />
-                    </svg>
-                    <span data-i18n="evaluations.items.vawa.note">
-                      Conducted at your pace with trauma-informed pacing, honoring confidentiality and emotional safety throughout.
-                    </span>
-                  </div>
-                </div>
-                <div class="eval-panel-footer">
-                  <span class="meta-text" data-i18n="evaluations.ctaPrefix">
-                    Not sure which evaluation applies to your case?
-                  </span>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    data-book-eval="vawa"
-                    data-i18n="evaluations.ctaLink"
-                  >
-                    Book a free consultation →
-                  </button>
-                </div>
-              </div>
-
-              <div
-                class="eval-tabpanel"
-                role="tabpanel"
-                id="panel-u-visa"
-                aria-labelledby="tab-u-visa"
-                data-eval-panel="u-visa"
-                hidden
-              >
-                <div>
-                  <div class="eval-panel-head">
-                    <h3 class="h3-card" data-i18n="evaluations.items.u-visa.title">U-Visa</h3>
-                    <span class="pill pill-warm" data-i18n="evaluations.items.u-visa.tag">
-                      Crime Survivors
-                    </span>
-                  </div>
-                  <p class="eval-panel-desc" data-i18n="evaluations.items.u-visa.desc">
-                    Assesses the substantial physical or psychological trauma suffered by victims of qualifying crimes committed within the United States to support their U-Visa petition.
-                  </p>
-                  <div class="eval-panel-meta">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 16v-4" />
-                      <path d="M12 8h.01" />
-                    </svg>
-                    <span data-i18n="evaluations.items.u-visa.note">
-                      Documents clinical symptom severity, functional impact on daily life, and ongoing recovery needs.
-                    </span>
-                  </div>
-                </div>
-                <div class="eval-panel-footer">
-                  <span class="meta-text" data-i18n="evaluations.ctaPrefix">
-                    Not sure which evaluation applies to your case?
-                  </span>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    data-book-eval="u-visa"
-                    data-i18n="evaluations.ctaLink"
-                  >
-                    Book a free consultation →
-                  </button>
-                </div>
-              </div>
-
-              <div
-                class="eval-tabpanel"
-                role="tabpanel"
-                id="panel-t-visa"
-                aria-labelledby="tab-t-visa"
-                data-eval-panel="t-visa"
-                hidden
-              >
-                <div>
-                  <div class="eval-panel-head">
-                    <h3 class="h3-card" data-i18n="evaluations.items.t-visa.title">T-Visa</h3>
-                    <span class="pill pill-warm" data-i18n="evaluations.items.t-visa.tag">
-                      Trafficking Survivors
-                    </span>
-                  </div>
-                  <p class="eval-panel-desc" data-i18n="evaluations.items.t-visa.desc">
-                    Documents the severe psychological trauma experienced by survivors of human trafficking who were forced, coerced, or deceived into labor or exploitation in the United States.
-                  </p>
-                  <div class="eval-panel-meta">
-                    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <circle cx="12" cy="12" r="10" />
-                      <path d="M12 16v-4" />
-                      <path d="M12 8h.01" />
-                    </svg>
-                    <span data-i18n="evaluations.items.t-visa.note">
-                      Prepared with heightened sensitivity to coercion, safety concerns, and long-term psychological impact.
-                    </span>
-                  </div>
-                </div>
-                <div class="eval-panel-footer">
-                  <span class="meta-text" data-i18n="evaluations.ctaPrefix">
-                    Not sure which evaluation applies to your case?
-                  </span>
-                  <button
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    data-book-eval="t-visa"
-                    data-i18n="evaluations.ctaLink"
-                  >
-                    Book a free consultation →
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Mobile Accordion (< 900px) -->
-          <div class="eval-accordion-mobile">
-            <div class="eval-acc-item">
-              <button
-                type="button"
-                class="eval-acc-trigger"
-                aria-expanded="true"
-                aria-controls="acc-panel-extreme-hardship"
-              >
-                <span class="eval-acc-label">
-                  <span class="eval-tab-title" data-i18n="evaluations.items.extreme-hardship.title">
-                    Extreme &amp; Exceptional Hardship
-                  </span>
-                  <span class="eval-tab-tag" data-i18n="evaluations.items.extreme-hardship.tag">
-                    Waivers · Qualifying Relatives
-                  </span>
-                </span>
-                <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" x2="12" y1="5" y2="19" />
-                  <line x1="5" x2="19" y1="12" y2="12" />
-                </svg>
-              </button>
-              <div class="eval-acc-panel" id="acc-panel-extreme-hardship">
-                <p class="eval-panel-desc" data-i18n="evaluations.items.extreme-hardship.desc">
-                  Explains the significant physical, mental, or emotional harm a U.S. citizen or lawful permanent resident relative would face if separated from their loved one or forced to relocate.
-                </p>
-                <p class="meta-text" data-i18n="evaluations.items.extreme-hardship.note">
-                  Completed with the qualifying U.S. citizen or lawful permanent resident relative in the United States.
-                </p>
-                <button type="button" class="btn btn-primary btn-sm btn-full" data-book-eval="extreme-hardship" data-i18n="evaluations.ctaLink">
-                  Book a free consultation →
-                </button>
-              </div>
-            </div>
-
-            <div class="eval-acc-item">
-              <button
-                type="button"
-                class="eval-acc-trigger"
-                aria-expanded="false"
-                aria-controls="acc-panel-asylum"
-              >
-                <span class="eval-acc-label">
-                  <span class="eval-tab-title" data-i18n="evaluations.items.asylum.title">Asylum</span>
-                  <span class="eval-tab-tag" data-i18n="evaluations.items.asylum.tag">Persecution &amp; Fear of Return</span>
-                </span>
-                <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" x2="12" y1="5" y2="19" />
-                  <line x1="5" x2="19" y1="12" y2="12" />
-                </svg>
-              </button>
-              <div class="eval-acc-panel" id="acc-panel-asylum" hidden>
-                <p class="eval-panel-desc" data-i18n="evaluations.items.asylum.desc">
-                  Documents the lasting psychological impact of oppression, deprivation, or persecution based on race, religion, nationality, political opinion, or membership in a particular social group.
-                </p>
-                <p class="meta-text" data-i18n="evaluations.items.asylum.note">
-                  Assesses trauma-related symptoms such as PTSD, anxiety, and depression linked to past persecution.
-                </p>
-                <button type="button" class="btn btn-primary btn-sm btn-full" data-book-eval="asylum" data-i18n="evaluations.ctaLink">
-                  Book a free consultation →
-                </button>
-              </div>
-            </div>
-
-            <div class="eval-acc-item">
-              <button
-                type="button"
-                class="eval-acc-trigger"
-                aria-expanded="false"
-                aria-controls="acc-panel-vawa"
-              >
-                <span class="eval-acc-label">
-                  <span class="eval-tab-title" data-i18n="evaluations.items.vawa.title">VAWA</span>
-                  <span class="eval-tab-tag" data-i18n="evaluations.items.vawa.tag">Violence Against Women Act</span>
-                </span>
-                <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" x2="12" y1="5" y2="19" />
-                  <line x1="5" x2="19" y1="12" y2="12" />
-                </svg>
-              </button>
-              <div class="eval-acc-panel" id="acc-panel-vawa" hidden>
-                <p class="eval-panel-desc" data-i18n="evaluations.items.vawa.desc">
-                  Provides a safe, trauma-informed evaluation for survivors of mental, emotional, or physical abuse by a U.S. citizen or resident spouse or family member.
-                </p>
-                <p class="meta-text" data-i18n="evaluations.items.vawa.note">
-                  Conducted at your pace with trauma-informed pacing, honoring confidentiality and emotional safety.
-                </p>
-                <button type="button" class="btn btn-primary btn-sm btn-full" data-book-eval="vawa" data-i18n="evaluations.ctaLink">
-                  Book a free consultation →
-                </button>
-              </div>
-            </div>
-
-            <div class="eval-acc-item">
-              <button
-                type="button"
-                class="eval-acc-trigger"
-                aria-expanded="false"
-                aria-controls="acc-panel-u-visa"
-              >
-                <span class="eval-acc-label">
-                  <span class="eval-tab-title" data-i18n="evaluations.items.u-visa.title">U-Visa</span>
-                  <span class="eval-tab-tag" data-i18n="evaluations.items.u-visa.tag">Crime Survivors</span>
-                </span>
-                <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" x2="12" y1="5" y2="19" />
-                  <line x1="5" x2="19" y1="12" y2="12" />
-                </svg>
-              </button>
-              <div class="eval-acc-panel" id="acc-panel-u-visa" hidden>
-                <p class="eval-panel-desc" data-i18n="evaluations.items.u-visa.desc">
-                  Assesses the substantial physical or psychological trauma suffered by victims of qualifying crimes committed within the United States.
-                </p>
-                <p class="meta-text" data-i18n="evaluations.items.u-visa.note">
-                  Documents clinical symptom severity, functional impact on daily life, and ongoing recovery needs.
-                </p>
-                <button type="button" class="btn btn-primary btn-sm btn-full" data-book-eval="u-visa" data-i18n="evaluations.ctaLink">
-                  Book a free consultation →
-                </button>
-              </div>
-            </div>
-
-            <div class="eval-acc-item">
-              <button
-                type="button"
-                class="eval-acc-trigger"
-                aria-expanded="false"
-                aria-controls="acc-panel-t-visa"
-              >
-                <span class="eval-acc-label">
-                  <span class="eval-tab-title" data-i18n="evaluations.items.t-visa.title">T-Visa</span>
-                  <span class="eval-tab-tag" data-i18n="evaluations.items.t-visa.tag">Trafficking Survivors</span>
-                </span>
-                <svg class="eval-acc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <line x1="12" x2="12" y1="5" y2="19" />
-                  <line x1="5" x2="19" y1="12" y2="12" />
-                </svg>
-              </button>
-              <div class="eval-acc-panel" id="acc-panel-t-visa" hidden>
                 <p class="eval-panel-desc" data-i18n="evaluations.items.t-visa.desc">
-                  Documents the severe psychological trauma experienced by survivors of human trafficking who were forced, coerced, or deceived into the United States.
+                  Documents the severe psychological trauma experienced by survivors of human trafficking who were forced, coerced, or deceived into labor or exploitation in the United States.
                 </p>
-                <p class="meta-text" data-i18n="evaluations.items.t-visa.note">
-                  Prepared with heightened sensitivity to coercion, safety concerns, and long-term psychological impact.
-                </p>
-                <button type="button" class="btn btn-primary btn-sm btn-full" data-book-eval="t-visa" data-i18n="evaluations.ctaLink">
+                <div class="eval-panel-meta">
+                  <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10" />
+                    <path d="M12 16v-4" />
+                    <path d="M12 8h.01" />
+                  </svg>
+                  <span data-i18n="evaluations.items.t-visa.note">
+                    Prepared with heightened sensitivity to coercion, safety concerns, and long-term psychological impact.
+                  </span>
+                </div>
+              </div>
+              <div class="eval-panel-footer">
+                <span class="meta-text" data-i18n="evaluations.ctaPrefix">
+                  Not sure which evaluation applies to your case?
+                </span>
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  data-book-eval="t-visa"
+                  data-i18n="evaluations.ctaLink"
+                >
                   Book a free consultation →
                 </button>
               </div>
@@ -2018,6 +1871,6 @@
       </div>
     </div>
 
-    <script type="module" src="scripts/main.js?v=20261129i"></script>
+    <script type="module" src="scripts/main.js?v=20261129j"></script>
   </body>
 </html>

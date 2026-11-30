@@ -7,13 +7,13 @@
 import {
   submitAttorneyReferral,
   submitConsultation,
-} from "./api-client.js?v=20261129i";
+} from "./api-client.js?v=20261129j";
 import {
   SUPPORTED_LANGUAGES,
   applyTranslations,
   getCurrentLanguage,
   getTranslation,
-} from "./i18n.js?v=20261129i";
+} from "./i18n.js?v=20261129j";
 
 const LANG_STORAGE_KEY = "carver_pathways_lang";
 const FOCUSABLE_SELECTOR =
@@ -257,73 +257,100 @@ function initMobileDrawer() {
 }
 
 /* ==========================================================================
-   Section 6: Evaluation Tabs (Desktop) & Accordion (Mobile) + Pre-fill CTA
+   Section 6: Unified Responsive Evaluation Showcase + Pre-fill CTA
    ========================================================================== */
 function initEvaluations() {
-  const tabButtons = Array.from(document.querySelectorAll(".eval-tab-btn"));
-  const tabPanels = Array.from(document.querySelectorAll(".eval-tabpanel"));
-  const accTriggers = Array.from(document.querySelectorAll(".eval-acc-trigger"));
-  const accPanels = Array.from(document.querySelectorAll(".eval-acc-panel"));
+  const triggers = Array.from(document.querySelectorAll(".eval-trigger"));
+  const panels = Array.from(document.querySelectorAll(".eval-panel"));
+  const desktopMedia = window.matchMedia("(min-width: 900px)");
+  let lastActiveKey =
+    triggers
+      .find((btn) => btn.getAttribute("aria-expanded") === "true")
+      ?.getAttribute("data-eval") ||
+    triggers[0]?.getAttribute("data-eval") ||
+    "extreme-hardship";
 
-  const activateTab = (evalKey, { focusTab = false } = {}) => {
-    tabButtons.forEach((btn) => {
+  const activateEvaluation = (evalKey, { focusTrigger = false } = {}) => {
+    if (!evalKey) return;
+    lastActiveKey = evalKey;
+
+    triggers.forEach((btn) => {
       const selected = btn.getAttribute("data-eval") === evalKey;
-      btn.setAttribute("aria-selected", selected ? "true" : "false");
-      btn.tabIndex = selected ? 0 : -1;
-      if (selected && focusTab) {
+      btn.setAttribute("aria-expanded", selected ? "true" : "false");
+      if (selected && focusTrigger) {
         btn.focus();
       }
     });
 
-    tabPanels.forEach((panel) => {
+    panels.forEach((panel) => {
       const matches = panel.getAttribute("data-eval-panel") === evalKey;
       panel.hidden = !matches;
     });
   };
 
-  tabButtons.forEach((btn, index) => {
+  const collapseAllEvaluations = () => {
+    triggers.forEach((btn) => {
+      btn.setAttribute("aria-expanded", "false");
+    });
+    panels.forEach((panel) => {
+      panel.hidden = true;
+    });
+  };
+
+  const ensureDesktopPanelOpen = () => {
+    if (!desktopMedia.matches) return;
+    const hasExpanded = triggers.some(
+      (btn) => btn.getAttribute("aria-expanded") === "true"
+    );
+    if (!hasExpanded) {
+      activateEvaluation(lastActiveKey);
+    }
+  };
+
+  triggers.forEach((btn, index) => {
     btn.addEventListener("click", () => {
       const key = btn.getAttribute("data-eval");
-      if (key) activateTab(key);
+      if (!key) return;
+      const isExpanded = btn.getAttribute("aria-expanded") === "true";
+
+      if (!desktopMedia.matches && isExpanded) {
+        collapseAllEvaluations();
+      } else {
+        activateEvaluation(key);
+      }
     });
 
     btn.addEventListener("keydown", (event) => {
       let nextIndex = null;
       if (event.key === "ArrowDown" || event.key === "ArrowRight") {
-        nextIndex = (index + 1) % tabButtons.length;
+        nextIndex = (index + 1) % triggers.length;
       } else if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-        nextIndex = (index - 1 + tabButtons.length) % tabButtons.length;
+        nextIndex = (index - 1 + triggers.length) % triggers.length;
       } else if (event.key === "Home") {
         nextIndex = 0;
       } else if (event.key === "End") {
-        nextIndex = tabButtons.length - 1;
+        nextIndex = triggers.length - 1;
       }
 
       if (nextIndex !== null) {
         event.preventDefault();
-        const targetKey = tabButtons[nextIndex].getAttribute("data-eval");
-        if (targetKey) activateTab(targetKey, { focusTab: true });
+        const targetTrigger = triggers[nextIndex];
+        const targetKey = targetTrigger?.getAttribute("data-eval");
+        if (desktopMedia.matches && targetKey) {
+          activateEvaluation(targetKey, { focusTrigger: true });
+        } else if (targetTrigger) {
+          targetTrigger.focus();
+        }
       }
     });
   });
 
-  // Mobile accordion
-  accTriggers.forEach((trigger) => {
-    trigger.addEventListener("click", () => {
-      const isExpanded = trigger.getAttribute("aria-expanded") === "true";
-      const targetId = trigger.getAttribute("aria-controls");
-      accTriggers.forEach((btn) => btn.setAttribute("aria-expanded", "false"));
-      accPanels.forEach((panel) => {
-        panel.hidden = true;
-      });
-
-      if (!isExpanded && targetId) {
-        trigger.setAttribute("aria-expanded", "true");
-        const panel = document.getElementById(targetId);
-        if (panel) panel.hidden = false;
-      }
-    });
-  });
+  if (typeof desktopMedia.addEventListener === "function") {
+    desktopMedia.addEventListener("change", ensureDesktopPanelOpen);
+  } else if (typeof desktopMedia.addListener === "function") {
+    desktopMedia.addListener(ensureDesktopPanelOpen);
+  }
+  ensureDesktopPanelOpen();
 
   // Contextual CTAs inside evaluation panels -> select client mode, pre-fill dropdown, scroll to #contact
   document.querySelectorAll("[data-book-eval]").forEach((btn) => {
@@ -366,12 +393,12 @@ function initEvaluations() {
     });
   });
 
-  // Footer evaluation deep links -> select tab and scroll to #evaluations
+  // Footer evaluation deep links -> select evaluation and scroll to #evaluations
   document.querySelectorAll("[data-jump-eval]").forEach((link) => {
     link.addEventListener("click", () => {
       const evalKey = link.getAttribute("data-jump-eval");
       if (evalKey) {
-        activateTab(evalKey);
+        activateEvaluation(evalKey);
       }
     });
   });
