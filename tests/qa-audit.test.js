@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130b", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130b", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130c", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130c", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130b"));
-      assert.ok(html.includes("styles/main.css?v=20261130b"));
-      assert.ok(html.includes("scripts/main.js?v=20261130b"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130b"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130b"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130c"));
+      assert.ok(html.includes("styles/main.css?v=20261130c"));
+      assert.ok(html.includes("scripts/main.js?v=20261130c"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130c"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130c"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -743,6 +743,80 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
           faqAnswer.includes("Connecticut"),
           `faq.items[1].a must mention Connecticut for ${lang}`
         );
+      }
+    });
+
+    it("enforces ~3-hour evaluation duration and 1-session or 2x1h30 session-split copy across index.html and all 4 i18n languages", () => {
+      const htmlKeyPatterns = [
+        [
+          "process.s2Body",
+          /<p[^>]*data-i18n="process\.s2Body">([\s\S]*?)<\/p>/,
+          [/around 3 hours total/i, /one session/i, /2 sessions of 1 hour and 30 minutes each/i],
+        ],
+        [
+          "attorneys.check2",
+          /<span[^>]*data-i18n="attorneys\.check2">([\s\S]*?)<\/span>/,
+          [/~3-hour/i, /one session/i, /2 sessions of 1 hour and 30 minutes each/i],
+        ],
+        [
+          "faq.items.0.a",
+          /<p[^>]*data-i18n="faq\.items\.0\.a">([\s\S]*?)<\/p>/,
+          [/one 3-hour session/i, /2 sessions of 1 hour and 30 minutes each/i],
+        ],
+        [
+          "faq.items.2.a",
+          /<p[^>]*data-i18n="faq\.items\.2\.a">([\s\S]*?)<\/p>/,
+          [/around 3 hours in total/i, /one session/i, /2 sessions of 1 hour and 30 minutes each/i],
+        ],
+      ];
+
+      for (const [key, blockRegex, patterns] of htmlKeyPatterns) {
+        const match = html.match(blockRegex);
+        assert.ok(match, `Missing ${key} element in index.html`);
+        const text = match[1].replace(/\s+/g, " ").trim();
+        for (const pattern of patterns) {
+          assert.match(text, pattern, `Expected ${key} in index.html to match ${pattern}`);
+        }
+      }
+
+      const langRules = {
+        en: {
+          duration: /3[\s-]hour/i,
+          singleSession: /one\s+(?:3-hour\s+)?session/i,
+          splitSession: /2\s+sessions\s+of\s+1\s+hour\s+and\s+30\s+minutes\s+each/i,
+        },
+        fr: {
+          duration: /3\s+heures/i,
+          singleSession: /une\s+(?:seule\s+)?séance/i,
+          splitSession: /2\s+séances\s+de\s+1\s+heure\s+et\s+30\s+minutes\s+chacune/i,
+        },
+        ht: {
+          duration: /3\s+èdtan/i,
+          singleSession: /yon\s+sèl\s+seyans/i,
+          splitSession: /2\s+seyans(?:\s+ki\s+dire)?\s+1\s+èdtan\s+ak\s+30\s+minit\s+chak/i,
+        },
+        es: {
+          duration: /3\s+horas/i,
+          singleSession: /una\s+(?:sola\s+)?sesión/i,
+          splitSession: /2\s+sesiones\s+de\s+1\s+hora\s+y\s+30\s+minutos\s+cada\s+una/i,
+        },
+      };
+
+      for (const lang of ["en", "fr", "ht", "es"]) {
+        const dict = I18N_DICTIONARIES[lang];
+        const fields = [
+          ["process.s2Body", dict?.process?.s2Body],
+          ["attorneys.check2", dict?.attorneys?.check2],
+          ["faq.items.0.a", dict?.faq?.items?.[0]?.a],
+          ["faq.items.2.a", dict?.faq?.items?.[2]?.a],
+        ];
+        const rules = langRules[lang];
+        for (const [key, value] of fields) {
+          assert.equal(typeof value, "string", `Missing ${key} for ${lang}`);
+          assert.match(value, rules.duration, `${lang}.${key} must specify 3-hour duration`);
+          assert.match(value, rules.singleSession, `${lang}.${key} must mention single-session option`);
+          assert.match(value, rules.splitSession, `${lang}.${key} must mention 2x 1h30m split-session option`);
+        }
       }
     });
 

@@ -91,7 +91,7 @@ export const I18N_DICTIONARIES = {
       s2Num: "02 · STEP TWO",
       s2Title: "Clinical Evaluation Session",
       s2Body:
-        "Meet privately with your licensed evaluator—in person in Fairfield, CT or virtually from home—in a calm, supportive setting.",
+        "Meet privately with your licensed evaluator—in person in Fairfield, CT or virtually—for around 3 hours total, completed in one session or split into 2 sessions of 1 hour and 30 minutes each.",
       s3Num: "03 · STEP THREE",
       s3Title: "Comprehensive Written Report",
       s3Body:
@@ -150,7 +150,7 @@ export const I18N_DICTIONARIES = {
       subtitle:
         "We partner directly with immigration law firms across Connecticut to deliver thorough, defensible clinical evaluations—in person in Fairfield or via telehealth—on schedule.",
       check1: "Thorough clinical assessments authored by licensed clinicians (LCSW, LMSW, LPC-A).",
-      check2: "Trauma-informed interviews that protect client well-being while capturing essential clinical detail.",
+      check2: "Trauma-informed ~3-hour interviews (completed in one session or split into 2 sessions of 1 hour and 30 minutes each) that protect client well-being while capturing essential clinical detail.",
       check3: "Expedited turnaround available for urgent hearings and filing deadlines.",
       check4: "Seamless communication directly with your firm from intake to final report delivery.",
       directTitle: "Prefer direct firm-to-clinician outreach?",
@@ -212,7 +212,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "How do I get started and what happens during the free phone consultation?",
-          a: "Reach out by phone at (475) 277-2906 or submit the short consultation form below. During your free 15-minute phone call, we listen to your goals, explain how many sessions are needed, review fees and scheduling options, and confirm whether you need an expedited timeline.",
+          a: "Reach out by phone at (475) 277-2906 or submit the short consultation form below. During your free 15-minute phone call, we listen to your goals, help decide between one 3-hour session or 2 sessions of 1 hour and 30 minutes each, review fees and scheduling options, and confirm whether you need an expedited timeline.",
         },
         {
           q: "Can I complete my psychological evaluation virtually?",
@@ -220,7 +220,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "How long does the evaluation take, and do you offer expedited reports?",
-          a: "Most evaluations take one to two clinical interview sessions, followed by comprehensive report drafting. If you or your attorney have an upcoming hearing or filing deadline, please let us know—we offer expedited turnaround options.",
+          a: "Psychological evaluations take around 3 hours in total and can be completed in one session or split into 2 sessions of 1 hour and 30 minutes each, followed by comprehensive report drafting. If you or your attorney have an upcoming hearing or filing deadline, please let us know—we offer expedited turnaround options.",
         },
         {
           q: "Do I need an immigration attorney before contacting Carver Pathways?",
@@ -510,7 +510,7 @@ export const I18N_DICTIONARIES = {
       s2Num: "02 · ÉTAPE DEUX",
       s2Title: "Séance d'Évaluation Clinique",
       s2Body:
-        "Rencontrez votre évaluatrice agréée en privé — à Fairfield, CT ou en ligne depuis chez vous — dans un climat calme.",
+        "Rencontrez votre clinicienne agréée en toute confidentialité—en personne à Fairfield, CT ou à distance—pour environ 3 heures d'entretien au total, en une seule séance ou réparties en 2 séances de 1 heure et 30 minutes chacune.",
       s3Num: "03 · ÉTAPE TROIS",
       s3Title: "Rapport Écrit Complet",
       s3Body:
@@ -569,7 +569,7 @@ export const I18N_DICTIONARIES = {
       subtitle:
         "Nous collaborons directement avec les cabinets d'avocats spécialisés en immigration au Connecticut pour fournir des évaluations cliniques rigoureuses dans les délais, en personne à Fairfield ou par téléconsultation.",
       check1: "Évaluations cliniques approfondies rédigées par des cliniciennes agréées (LCSW, LMSW, LPC-A).",
-      check2: "Entretiens sensibles aux traumatismes préservant le bien-être du client tout en recueillant les éléments cliniques clés.",
+      check2: "Entretiens sensibles aux traumatismes d'environ 3 heures (en une séance ou 2 séances de 1 heure et 30 minutes chacune) qui protègent le bien-être du client tout en recueillant les détails essentiels.",
       check3: "Délais accélérés disponibles pour les audiences urgentes et les échéances de dépôt.",
       check4: "Communication fluide avec votre cabinet, de l'admission jusqu'à la remise du rapport final.",
       directTitle: "Vous préférez un contact direct avec la clinicienne ?",
@@ -630,7 +630,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "Comment commencer et que se passe-t-il lors de la consultation gratuite ?",
-          a: "Appelez au (475) 277-2906 ou remplissez le court formulaire ci-dessous. Pendant cet appel gratuit de 15 minutes, nous écoutons votre situation, précisons le nombre de séances et confirmons vos délais.",
+          a: "Appelez-nous au (475) 277-2906 ou envoyez le court formulaire ci-dessous. Lors de cet appel gratuit de 15 minutes, nous écoutons vos objectifs, choisissons ensemble une séance unique de 3 heures ou 2 séances de 1 heure et 30 minutes chacune, et présentons les honoraires et délais.",
         },
         {
           q: "Puis-je effectuer mon évaluation psychologique à distance ?",
@@ -638,7 +638,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "Combien de temps dure l'évaluation et proposez-vous un traitement accéléré ?",
-          a: "La plupart des évaluations comprennent une à deux séances d'entretien clinique suivies de la rédaction du rapport. Des options accélérées sont disponibles en cas d'échéance judiciaire proche.",
+          a: "Les évaluations psychologiques durent environ 3 heures au total et peuvent se faire en une seule séance ou être réparties en 2 séances de 1 heure et 30 minutes chacune, suivies de la rédaction complète du rapport. Si vous ou votre avocat avez une audience ou échéance proche, informez-nous pour une option accélérée.",
         },
         {
           q: "Dois-je déjà avoir un avocat en immigration avant de vous contacter ?",
@@ -928,7 +928,7 @@ export const I18N_DICTIONARIES = {
       s2Num: "02 · DEZYÈM ETAP",
       s2Title: "Sesyon Evalyasyon Klinik",
       s2Body:
-        "Rankontre an prive ak evalyatris lisansye w la — nan biwo nou Fairfield, CT oswa anliy lakay ou — nan yon anbyans kalm.",
+        "Rankontre an prive avèk evalyatè lisansye w la—an pèsòn nan Fairfield, CT oswa anliy—pou anviwon 3 èdtan antou, ki ka fèt nan yon sèl seyans oswa separe an 2 seyans ki dire 1 èdtan ak 30 minit chak.",
       s3Num: "03 · TWASYÈM ETAP",
       s3Title: "Rapò Ekri Konplè",
       s3Body:
@@ -987,7 +987,7 @@ export const I18N_DICTIONARIES = {
       subtitle:
         "Nou travay dirèkteman ak kabinè avoka imigrasyon nan Connecticut pou livre evalyasyon klinik solid alè, an pèsòn nan Fairfield oswa pa tele-sante.",
       check1: "Evalyasyon klinik pwofon ki ekri pa klinisyèn lisansye (LCSW, LMSW, LPC-A).",
-      check2: "Entèvyou ki respekte chòk pou pwoteje byennèt kliyan an pandan n ap rasanble detay klinik esansyèl yo.",
+      check2: "Entèvyou ki respekte chòk kliyan an pou anviwon 3 èdtan (nan yon sèl seyans oswa separe an 2 seyans 1 èdtan ak 30 minit chak) ki pwoteje byennèt li pandan y ap ranmase detay klinik esansyèl yo.",
       check3: "Opsyon delè rapid disponib pou odyans ijan ak dat limit tribinal.",
       check4: "Kominikasyon klè dirèkteman ak kabinè w la depi premye kontak rive nan livrezon rapò a.",
       directTitle: "Ou prefere kontakte klinisyèn nan dirèkteman?",
@@ -1048,7 +1048,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "Kijan pou m kòmanse epi kisa k rive pandan apèl gratis la?",
-          a: "Rele (475) 277-2906 oswa voye ti fòm anba a. Pandan apèl gratis 15 minit lan, nou koute bezwen w, nou eksplike konbyen sesyon sa ap pran epi nou verifye dat limit ou.",
+          a: "Rele nan (475) 277-2906 oswa voye ti fòm ki anba a. Pandan apèl gratis 15 minit la, n ap koute objektif ou, ede w chwazi ant yon sèl seyans 3 èdtan oswa 2 seyans 1 èdtan ak 30 minit chak, revize frè ak orè yo, epi konfime si w bezwen yon delè rapid.",
         },
         {
           q: "Èske m ka fè evalyasyon sikolojik la anliy?",
@@ -1056,7 +1056,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "Konbyen tan evalyasyon an pran, epi èske gen opsyon rapid?",
-          a: "Pifò evalyasyon pran youn rive de sesyon entèvyou klinik, apre sa nou ekri rapò konplè a. Nou gen opsyon rapid pou odyans ki pre.",
+          a: "Evalyasyon sikolojik yo pran anviwon 3 èdtan antou; ou ka fè yo nan yon sèl seyans oswa separe yo an 2 seyans ki dire 1 èdtan ak 30 minit chak, epi apre sa nou redije rapò konplè a. Si w gen yon dat limit tribinal oswa dosye k ap pwoche, fè nou konnen—nou ofri opsyon rapid.",
         },
         {
           q: "Èske m dwe gentan gen yon avoka imigrasyon anvan m kontakte nou?",
@@ -1346,7 +1346,7 @@ export const I18N_DICTIONARIES = {
       s2Num: "02 · PASO DOS",
       s2Title: "Sesión de Evaluación Clínica",
       s2Body:
-        "Reúnase en privado con su evaluadora licenciada — en persona en Fairfield, CT o virtualmente desde su hogar — en un entorno tranquilo.",
+        "Reúnase en privado con su evaluadora licenciada — en persona en Fairfield, CT o virtualmente — durante unas 3 horas en total, en una sola sesión o dividida en 2 sesiones de 1 hora y 30 minutos cada una.",
       s3Num: "03 · PASO TRES",
       s3Title: "Informe Escrito Completo",
       s3Body:
@@ -1405,7 +1405,7 @@ export const I18N_DICTIONARIES = {
       subtitle:
         "Colaboramos directamente con firmas de derecho migratorio en Connecticut para entregar evaluaciones clínicas sólidas a tiempo, presencialmente en Fairfield o mediante telesalud.",
       check1: "Evaluaciones clínicas exhaustivas redactadas por profesionales con licencia (LCSW, LMSW, LPC-A).",
-      check2: "Entrevistas informadas en trauma que cuidan al cliente mientras recopilan el detalle clínico esencial.",
+      check2: "Entrevistas informadas en trauma de aproximadamente 3 horas (en una sesión o divididas en 2 sesiones de 1 hora y 30 minutos cada una) que protegen el bienestar del cliente y recogen el detalle clínico esencial.",
       check3: "Entrega acelerada disponible para audiencias urgentes y fechas límite de presentación.",
       check4: "Comunicación fluida con su firma desde la admisión hasta la entrega del informe final.",
       directTitle: "¿Prefiere contacto directo con la clínica?",
@@ -1466,7 +1466,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "¿Cómo empiezo y qué ocurre durante la consulta telefónica gratuita?",
-          a: "Llame al (475) 277-2906 o envíe el formulario breve de abajo. En esa llamada gratuita de 15 minutos escuchamos su caso, explicamos cuántas sesiones requiere y revisamos sus tiempos.",
+          a: "Llámenos al (475) 277-2906 o envíe el breve formulario abajo. En su llamada gratuita de 15 minutos escuchamos sus objetivos, elegimos entre una sesión de 3 horas o 2 sesiones de 1 hora y 30 minutos cada una, revisamos honorarios y horarios, y confirmamos si necesita entrega acelerada.",
         },
         {
           q: "¿Puedo realizar mi evaluación psicológica de manera virtual?",
@@ -1474,7 +1474,7 @@ export const I18N_DICTIONARIES = {
         },
         {
           q: "¿Cuánto tiempo toma la evaluación y ofrecen informes urgentes?",
-          a: "La mayoría toma de una a dos sesiones clínicas de entrevista seguidas de la redacción del informe. Si tiene una audiencia cercana, ofrecemos opciones aceleradas.",
+          a: "Las evaluaciones psicológicas toman alrededor de 3 horas en total y pueden realizarse en una sesión o dividirse en 2 sesiones de 1 hora y 30 minutos cada una, seguidas por la redacción completa del informe. Si usted o su abogado tienen una audiencia o fecha límite cercana, ofrecemos opciones de entrega acelerada.",
         },
         {
           q: "¿Necesito tener un abogado de inmigración antes de contactar a Carver Pathways?",
