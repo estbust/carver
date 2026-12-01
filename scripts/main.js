@@ -7,13 +7,13 @@
 import {
   submitAttorneyReferral,
   submitConsultation,
-} from "./api-client.js?v=20261130e";
+} from "./api-client.js?v=20261130f";
 import {
   SUPPORTED_LANGUAGES,
   applyTranslations,
   getCurrentLanguage,
   getTranslation,
-} from "./i18n.js?v=20261130e";
+} from "./i18n.js?v=20261130f";
 
 const LANG_STORAGE_KEY = "carver_pathways_lang";
 const FOCUSABLE_SELECTOR =
@@ -109,7 +109,7 @@ function initHeaderAndScrollSpy() {
   updateHeaderScrolled();
   window.addEventListener("scroll", updateHeaderScrolled, { passive: true });
 
-  if (!("IntersectionObserver" in window) || navLinks.length === 0) {
+  if (navLinks.length === 0) {
     return;
   }
 
@@ -122,26 +122,56 @@ function initHeaderAndScrollSpy() {
     .map((id) => document.getElementById(id))
     .filter(Boolean);
 
+  if (sections.length === 0) {
+    return;
+  }
+
+  let currentActiveId = null;
+
   const setActiveNav = (id) => {
+    if (id === currentActiveId) return;
+    currentActiveId = id;
     navLinks.forEach((link) => {
       const targetId = (link.getAttribute("href") || "").slice(1);
-      link.classList.toggle("is-active", targetId === id);
+      const isActive = Boolean(id) && targetId === id;
+      link.classList.toggle("is-active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "location");
+      } else {
+        link.removeAttribute("aria-current");
+      }
     });
   };
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      const visible = entries
-        .filter((entry) => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-      if (visible.length > 0) {
-        setActiveNav(visible[0].target.id);
-      }
-    },
-    { rootMargin: "-28% 0px -55% 0px", threshold: [0.1, 0.35] }
-  );
+  const updateActiveSection = () => {
+    const headerHeight = header ? header.getBoundingClientRect().height : 110;
+    const probeY = headerHeight + Math.min(window.innerHeight * 0.22, 140);
 
-  sections.forEach((section) => observer.observe(section));
+    let activeId = "";
+    for (const section of sections) {
+      const rect = section.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        activeId = section.id;
+        break;
+      }
+    }
+
+    setActiveNav(activeId);
+  };
+
+  let rafPending = false;
+  const scheduleUpdate = () => {
+    if (rafPending) return;
+    rafPending = true;
+    window.requestAnimationFrame(() => {
+      rafPending = false;
+      updateActiveSection();
+    });
+  };
+
+  updateActiveSection();
+  window.addEventListener("scroll", scheduleUpdate, { passive: true });
+  window.addEventListener("resize", scheduleUpdate, { passive: true });
 }
 
 /* ==========================================================================

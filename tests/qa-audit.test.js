@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130e", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130e", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130f", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130f", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130e"));
-      assert.ok(html.includes("styles/main.css?v=20261130e"));
-      assert.ok(html.includes("scripts/main.js?v=20261130e"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130e"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130e"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130f"));
+      assert.ok(html.includes("styles/main.css?v=20261130f"));
+      assert.ok(html.includes("scripts/main.js?v=20261130f"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130f"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130f"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130e" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130f" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130e" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130f" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130e" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130f" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -224,11 +224,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130e with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130f with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130e",
+        path: "/images/carver-logo.webp?v=20261130f",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1270,6 +1270,197 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.match(heroBadgeBlocks[0][0], /margin-top:\s*16px;/);
       assert.ok(!/position:\s*absolute/.test(heroBadgeBlocks[0][0]), ".hero-floating-badge must stay in static flow");
       assert.ok(!/margin-top:\s*-/.test(heroBadgeBlocks[0][0]), ".hero-floating-badge must not use negative margin-top");
+    });
+
+    it("verifies initHeaderAndScrollSpy() uses height-independent getBoundingClientRect() containment, rAF scheduling, aria-current=\"location\", zero IntersectionObserver, and preserves initScrollReveal()", () => {
+      const scrollSpyMatch = mainJs.match(/function initHeaderAndScrollSpy\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(scrollSpyMatch, "Missing initHeaderAndScrollSpy() in scripts/main.js");
+      const scrollSpyFn = scrollSpyMatch[0];
+
+      assert.ok(!scrollSpyFn.includes("IntersectionObserver"), "initHeaderAndScrollSpy() must NOT use IntersectionObserver");
+      assert.ok(scrollSpyFn.includes("getBoundingClientRect()"), "initHeaderAndScrollSpy() must use getBoundingClientRect()");
+      assert.ok(
+        scrollSpyFn.includes("const probeY = headerHeight + Math.min(window.innerHeight * 0.22, 140);"),
+        "initHeaderAndScrollSpy() must compute probeY from headerHeight and viewport height"
+      );
+      assert.ok(
+        scrollSpyFn.includes("rect.top <= probeY && rect.bottom > probeY"),
+        "initHeaderAndScrollSpy() must use height-independent rect.top <= probeY && rect.bottom > probeY containment"
+      );
+      assert.ok(scrollSpyFn.includes("window.requestAnimationFrame"), "initHeaderAndScrollSpy() must schedule updates via requestAnimationFrame");
+      assert.ok(scrollSpyFn.includes(`link.setAttribute("aria-current", "location")`), "initHeaderAndScrollSpy() must set aria-current=\"location\" on active nav link");
+      assert.ok(scrollSpyFn.includes(`link.removeAttribute("aria-current")`), "initHeaderAndScrollSpy() must remove aria-current on inactive nav links");
+      assert.ok(scrollSpyFn.includes(`window.addEventListener("scroll", scheduleUpdate, { passive: true })`));
+      assert.ok(scrollSpyFn.includes(`window.addEventListener("resize", scheduleUpdate, { passive: true })`));
+      assert.ok(scrollSpyFn.includes("updateActiveSection();"), "initHeaderAndScrollSpy() must run updateActiveSection() immediately on init");
+
+      // initScrollReveal() remains intact
+      const scrollRevealMatch = mainJs.match(/function initScrollReveal\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(scrollRevealMatch, "Missing initScrollReveal() in scripts/main.js");
+      assert.ok(scrollRevealMatch[0].includes("IntersectionObserver"), "initScrollReveal() must still use IntersectionObserver");
+      assert.ok(mainJs.includes("initScrollReveal();"), "DOMContentLoaded must still invoke initScrollReveal()");
+
+      // Dynamic execution against simulated viewports (720px and 1080px) and tall >1,800px #our-team section
+      const createClassList = () => {
+        const set = new Set();
+        return {
+          toggle(name, force) {
+            if (force === undefined) {
+              if (set.has(name)) set.delete(name);
+              else set.add(name);
+            } else if (force) {
+              set.add(name);
+            } else {
+              set.delete(name);
+            }
+          },
+          contains(name) {
+            return set.has(name);
+          },
+        };
+      };
+
+      const makeElement = (id, rect) => {
+        const attrs = new Map();
+        return {
+          id,
+          rect,
+          classList: createClassList(),
+          setAttribute(k, v) {
+            attrs.set(k, String(v));
+          },
+          getAttribute(k) {
+            return attrs.has(k) ? attrs.get(k) : null;
+          },
+          removeAttribute(k) {
+            attrs.delete(k);
+          },
+          getBoundingClientRect() {
+            return this.rect;
+          },
+        };
+      };
+
+      const navIds = ["process", "evaluations", "for-attorneys", "our-team", "faq"];
+      const navLinks = navIds.map((id) => {
+        const el = makeElement(`nav-${id}`, {});
+        el.setAttribute("href", `#${id}`);
+        return el;
+      });
+      const headerEl = makeElement("siteHeader", { height: 84 });
+      const sectionEls = Object.fromEntries(
+        navIds.map((id) => [id, makeElement(id, { top: 0, bottom: 0 })])
+      );
+
+      const listeners = new Map();
+      const rafQueue = [];
+      const mockWindow = {
+        scrollY: 0,
+        innerHeight: 720,
+        addEventListener(type, fn) {
+          if (!listeners.has(type)) listeners.set(type, []);
+          listeners.get(type).push(fn);
+        },
+        requestAnimationFrame(cb) {
+          rafQueue.push(cb);
+        },
+      };
+      const mockDocument = {
+        getElementById(id) {
+          if (id === "siteHeader") return headerEl;
+          return sectionEls[id] || null;
+        },
+        querySelectorAll(selector) {
+          assert.equal(selector, ".primary-nav .nav-link");
+          return navLinks;
+        },
+      };
+
+      const runInitHeaderAndScrollSpy = new Function(
+        "window",
+        "document",
+        `${scrollSpyFn}; return initHeaderAndScrollSpy;`
+      )(mockWindow, mockDocument);
+
+      const setSectionRects = (rects) => {
+        for (const id of navIds) {
+          sectionEls[id].rect = rects[id];
+        }
+      };
+
+      const assertActiveNav = (expectedId) => {
+        for (const link of navLinks) {
+          const targetId = link.getAttribute("href").slice(1);
+          const shouldBeActive = targetId === expectedId;
+          assert.equal(link.classList.contains("is-active"), shouldBeActive, `Expected ${targetId} is-active=${shouldBeActive}`);
+          assert.equal(
+            link.getAttribute("aria-current"),
+            shouldBeActive ? "location" : null,
+            `Expected ${targetId} aria-current`
+          );
+        }
+      };
+
+      const flushScroll = () => {
+        for (const fn of listeners.get("scroll") || []) fn();
+        while (rafQueue.length > 0) {
+          rafQueue.shift()();
+        }
+      };
+
+      // 1) Initial load above #process -> clears active nav
+      setSectionRects({
+        process: { top: 620, bottom: 1320 },
+        evaluations: { top: 1320, bottom: 2320 },
+        "for-attorneys": { top: 2320, bottom: 3120 },
+        "our-team": { top: 3120, bottom: 5120 },
+        faq: { top: 5120, bottom: 6020 },
+      });
+      runInitHeaderAndScrollSpy();
+      assertActiveNav("");
+
+      // 2) Direct jump to #our-team (scroll-margin-top: var(--header-height) -> rect.top === headerHeight)
+      setSectionRects({
+        process: { top: -2416, bottom: -1716 },
+        evaluations: { top: -1716, bottom: -716 },
+        "for-attorneys": { top: -716, bottom: 84 },
+        "our-team": { top: 84, bottom: 2084 }, // 2,000px tall
+        faq: { top: 2084, bottom: 2984 },
+      });
+      // Also verify rAF coalescing on rapid consecutive scroll events
+      for (const fn of listeners.get("scroll") || []) {
+        fn();
+        fn();
+      }
+      assert.equal(rafQueue.length, 1, "Rapid scroll events must coalesce into a single requestAnimationFrame callback");
+      rafQueue.shift()();
+      assertActiveNav("our-team");
+
+      // 3) Deep inside >1,800px tall #our-team on 720px and 1080px viewports
+      for (const viewportHeight of [720, 1080]) {
+        mockWindow.innerHeight = viewportHeight;
+        setSectionRects({
+          process: { top: -3600, bottom: -2900 },
+          evaluations: { top: -2900, bottom: -1900 },
+          "for-attorneys": { top: -1900, bottom: -1100 },
+          "our-team": { top: -1100, bottom: 900 },
+          faq: { top: 900, bottom: 1800 },
+        });
+        for (const fn of listeners.get("resize") || []) fn();
+        while (rafQueue.length > 0) rafQueue.shift()();
+        assertActiveNav("our-team");
+      }
+
+      // 4) Scrolled below #faq (into #location / #contact) -> clears active nav
+      setSectionRects({
+        process: { top: -5400, bottom: -4700 },
+        evaluations: { top: -4700, bottom: -3700 },
+        "for-attorneys": { top: -3700, bottom: -2900 },
+        "our-team": { top: -2900, bottom: -900 },
+        faq: { top: -900, bottom: 0 },
+      });
+      flushScroll();
+      assertActiveNav("");
     });
   });
 
