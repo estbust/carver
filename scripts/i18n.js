@@ -150,7 +150,7 @@ export const I18N_DICTIONARIES = {
       subtitle:
         "We partner directly with immigration law firms across Connecticut to deliver thorough, defensible clinical evaluations—in person in Fairfield or via telehealth—on schedule.",
       check1: "Thorough clinical assessments authored by licensed clinicians (LCSW, LMSW, LPC-A).",
-      check2: "Trauma-informed ~3-hour interviews (completed in one session or split into 2 sessions of 1 hour and 30 minutes each) that protect client well-being while capturing essential clinical detail.",
+      check2: "Trauma-informed, approximately 3-hour interviews (completed in one session or split into 2 sessions of 1 hour and 30 minutes each) that protect client well-being while capturing essential clinical detail.",
       check3: "Expedited turnaround available for urgent hearings and filing deadlines.",
       check4: "Seamless communication directly with your firm from intake to final report delivery.",
       directTitle: "Prefer direct firm-to-clinician outreach?",

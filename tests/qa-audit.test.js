@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130f", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130f", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130f", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130g", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130g", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130f"));
-      assert.ok(html.includes("styles/main.css?v=20261130f"));
-      assert.ok(html.includes("scripts/main.js?v=20261130f"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130f"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130f"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130g"));
+      assert.ok(html.includes("styles/main.css?v=20261130g"));
+      assert.ok(html.includes("scripts/main.js?v=20261130g"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130g"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130g"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130f" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130g" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130f" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130g" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130f" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130g" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -224,11 +224,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130f with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130g with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130f",
+        path: "/images/carver-logo.webp?v=20261130g",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -796,7 +796,9 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("enforces ~3-hour evaluation duration and 1-session or 2x1h30 session-split copy across index.html and all 4 i18n languages", () => {
+    it("enforces approximately 3-hour evaluation duration, 1-session or 2x1h30 session-split copy, and zero tilde characters across index.html and scripts/i18n.js", () => {
+      assert.ok(!html.includes("~"), "Expected zero tilde (~) characters in index.html");
+      assert.ok(!i18nSrc.includes("~"), "Expected zero tilde (~) characters in scripts/i18n.js");
       const htmlKeyPatterns = [
         [
           "process.s2Body",
@@ -806,7 +808,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         [
           "attorneys.check2",
           /<span[^>]*data-i18n="attorneys\.check2">([\s\S]*?)<\/span>/,
-          [/~3-hour/i, /one session/i, /2 sessions of 1 hour and 30 minutes each/i],
+          [/approximately 3-hour/i, /one session/i, /2 sessions of 1 hour and 30 minutes each/i],
         ],
         [
           "faq.items.0.a",
