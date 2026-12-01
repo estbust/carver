@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130c", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130c", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130c", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130d", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130d", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,24 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130c"));
-      assert.ok(html.includes("styles/main.css?v=20261130c"));
-      assert.ok(html.includes("scripts/main.js?v=20261130c"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130c"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130c"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130d"));
+      assert.ok(html.includes("styles/main.css?v=20261130d"));
+      assert.ok(html.includes("scripts/main.js?v=20261130d"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130d"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130d"));
+      assert.ok(
+        html.includes(
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130d" />'
+        )
+      );
+      assert.ok(
+        html.includes(
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130d" />'
+        )
+      );
+      assert.ok(
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130d" />')
+      );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -209,6 +222,43 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
         assert.equal(res.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
       }
+    });
+
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130d with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+      const logoRes = await requestRaw({
+        port,
+        method: "GET",
+        path: "/images/carver-logo.webp?v=20261130d",
+      });
+      assert.equal(logoRes.statusCode, 200);
+      assert.equal(logoRes.headers["content-type"], "image/webp");
+      assert.equal(logoRes.headers["cache-control"], "public, max-age=3600");
+      assert.equal(logoRes.headers["x-content-type-options"], "nosniff");
+      assert.equal(logoRes.headers["x-frame-options"], "SAMEORIGIN");
+      assert.equal(logoRes.headers["referrer-policy"], "strict-origin-when-cross-origin");
+      assert.equal(logoRes.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
+      assert.equal(logoRes.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
+
+      const faviconRes = await requestRaw({ port, method: "GET", path: "/favicon.ico" });
+      assert.equal(faviconRes.statusCode, 200);
+      assert.equal(faviconRes.headers["content-type"], "image/webp");
+      assert.equal(faviconRes.headers["cache-control"], "public, max-age=3600");
+      assert.equal(faviconRes.headers["x-content-type-options"], "nosniff");
+      assert.equal(faviconRes.headers["x-frame-options"], "SAMEORIGIN");
+      assert.equal(faviconRes.headers["referrer-policy"], "strict-origin-when-cross-origin");
+      assert.equal(faviconRes.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
+      assert.equal(faviconRes.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
+      assert.deepEqual(faviconRes.bodyBuffer, logoRes.bodyBuffer);
+
+      const faviconHead = await requestRaw({ port, method: "HEAD", path: "/favicon.ico" });
+      assert.equal(faviconHead.statusCode, 200);
+      assert.equal(faviconHead.headers["content-type"], "image/webp");
+      assert.equal(faviconHead.bodyBuffer.length, 0);
+      assert.equal(Number(faviconHead.headers["content-length"]), logoRes.bodyBuffer.length);
+
+      const postFavicon = await requestRaw({ port, method: "POST", path: "/favicon.ico" });
+      assert.equal(postFavicon.statusCode, 405);
+      assert.equal(postFavicon.headers.allow, "GET, HEAD");
     });
 
     it("enforces 403/404/405 static guardrails", async () => {

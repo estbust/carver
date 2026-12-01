@@ -529,6 +529,19 @@ describe("Carver Pathways Evaluations Backend", () => {
       assert.ok(res.bodyBuffer.length > 0);
     });
 
+    it("serves /favicon.ico mapped to the company WebP logo with security headers", async () => {
+      const res = await requestRaw({
+        port,
+        method: "GET",
+        path: "/favicon.ico",
+      });
+      assert.equal(res.statusCode, 200);
+      assert.equal(res.headers["content-type"], "image/webp");
+      assert.equal(res.headers["x-content-type-options"], "nosniff");
+      assert.equal(res.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
+      assert.equal(res.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
+    });
+
     it("returns 405 for wrong HTTP methods on API endpoints", async () => {
       const healthPost = await requestRaw({
         port,

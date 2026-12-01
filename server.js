@@ -81,6 +81,9 @@ function resolveAllowedRelativePath(decodedPath) {
   if (decodedPath === "/" || decodedPath === "/index.html") {
     return "index.html";
   }
+  if (decodedPath === "/favicon.ico") {
+    return "images/carver-logo.webp";
+  }
   if (
     decodedPath.startsWith("/styles/") ||
     decodedPath.startsWith("/scripts/") ||
