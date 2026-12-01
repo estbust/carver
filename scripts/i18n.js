@@ -264,6 +264,7 @@ export const I18N_DICTIONARIES = {
       appointmentsValue: "In-Person by Appointment · Telehealth (CT)",
       directionsBtn: "Open in Google Maps",
       bookBtn: "Schedule Consultation",
+      mapInteractBtn: "Tap map to pan & zoom",
       caption: "Riverview Plaza · 501 Kings Hwy E, Fairfield, CT 06825, USA",
     },
     forms: {
@@ -682,6 +683,7 @@ export const I18N_DICTIONARIES = {
       appointmentsValue: "En personne sur rendez-vous · Télésanté (CT)",
       directionsBtn: "Ouvrir dans Google Maps",
       bookBtn: "Planifier une consultation",
+      mapInteractBtn: "Toucher pour explorer la carte",
       caption: "Riverview Plaza · 501 Kings Hwy E, Fairfield, CT 06825, USA",
     },
     forms: {
@@ -1100,6 +1102,7 @@ export const I18N_DICTIONARIES = {
       appointmentsValue: "An pèsòn sou randevou · Tele-sante (CT)",
       directionsBtn: "Louvri nan Google Maps",
       bookBtn: "Pran yon konsiltasyon",
+      mapInteractBtn: "Tape pou eksplore kat la",
       caption: "Riverview Plaza · 501 Kings Hwy E, Fairfield, CT 06825, USA",
     },
     forms: {
@@ -1518,6 +1521,7 @@ export const I18N_DICTIONARIES = {
       appointmentsValue: "Presencial con cita previa · Telesalud (CT)",
       directionsBtn: "Abrir en Google Maps",
       bookBtn: "Agendar consulta",
+      mapInteractBtn: "Toca el mapa para moverlo",
       caption: "Riverview Plaza · 501 Kings Hwy E, Fairfield, CT 06825, USA",
     },
     forms: {

@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130g", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130g", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130g", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130h", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130h", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130g"));
-      assert.ok(html.includes("styles/main.css?v=20261130g"));
-      assert.ok(html.includes("scripts/main.js?v=20261130g"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130g"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130g"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130h"));
+      assert.ok(html.includes("styles/main.css?v=20261130h"));
+      assert.ok(html.includes("scripts/main.js?v=20261130h"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130h"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130h"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130g" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130h" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130g" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130h" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130g" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130h" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -224,11 +224,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130g with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130h with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130g",
+        path: "/images/carver-logo.webp?v=20261130h",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1463,6 +1463,213 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       });
       flushScroll();
       assertActiveNav("");
+    });
+
+    it("verifies attorney referral form DOM field order, .form-field-stack pairing, and default hidden state on all 3 conditional wrappers", () => {
+      const attFormMatch = html.match(/<form[^>]*id="contactAttorneyForm"[\s\S]*?<\/form>/);
+      assert.ok(attFormMatch, "Missing #contactAttorneyForm");
+      const attFormHtml = attFormMatch[0];
+
+      // All 3 conditional field wrappers start with hidden in index.html + CSS hides .form-field[hidden]
+      for (const wrapId of [
+        "clientLanguageOtherWrap",
+        "clientDeadlineWrap",
+        "contactAttLangOtherWrap",
+      ]) {
+        assert.match(
+          html,
+          new RegExp(`<div\\s+class="form-field"\\s+id="${wrapId}"\\s+hidden>`),
+          `Expected #${wrapId} to have default hidden attribute`
+        );
+      }
+      assert.match(mainCss, /\.form-field\[hidden\]\s*\{\s*display:\s*none;\s*\}/);
+      assert.match(
+        mainCss,
+        /\.form-field-stack\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column;/
+      );
+
+      // Verify strict DOM order in #contactAttorneyForm:
+      // contactAttLang -> contactAttLangOtherWrap inside .form-field-stack BEFORE contactAttSetting and BEFORE contactAttDeadline
+      const stackIdx = attFormHtml.indexOf(`class="form-field-stack"`);
+      const langIdx = attFormHtml.indexOf(`id="contactAttLang"`);
+      const langOtherWrapIdx = attFormHtml.indexOf(`id="contactAttLangOtherWrap"`);
+      const settingIdx = attFormHtml.indexOf(`id="contactAttSetting"`);
+      const deadlineIdx = attFormHtml.indexOf(`id="contactAttDeadline"`);
+      const expeditedIdx = attFormHtml.indexOf(`id="contactAttExpedited"`);
+
+      assert.ok(
+        stackIdx !== -1 &&
+          langIdx !== -1 &&
+          langOtherWrapIdx !== -1 &&
+          settingIdx !== -1 &&
+          deadlineIdx !== -1 &&
+          expeditedIdx !== -1,
+        "Missing expected attorney form field IDs or .form-field-stack"
+      );
+      assert.ok(
+        stackIdx < langIdx &&
+          langIdx < langOtherWrapIdx &&
+          langOtherWrapIdx < settingIdx &&
+          settingIdx < deadlineIdx &&
+          deadlineIdx < expeditedIdx,
+        "Attorney form DOM order must be .form-field-stack -> contactAttLang -> contactAttLangOtherWrap -> contactAttSetting -> contactAttDeadline -> contactAttExpedited"
+      );
+
+      // Ensure contactAttDeadline never sits between contactAttLang and contactAttLangOtherWrap
+      const betweenLangAndOther = attFormHtml.slice(langIdx, langOtherWrapIdx);
+      assert.ok(
+        !betweenLangAndOther.includes("contactAttDeadline") &&
+          !betweenLangAndOther.includes("contactAttSetting"),
+        "Neither contactAttDeadline nor contactAttSetting may sit between contactAttLang and contactAttLangOtherWrap"
+      );
+
+      // Verify .form-field-stack wraps contactAttLang + contactAttLangOtherWrap alongside contactAttSetting in the same .form-grid-2 row,
+      // and contactAttDeadline pairs cleanly with contactAttExpedited in the following .form-grid-2 row
+      const gridRows = [...attFormHtml.matchAll(/<div class="form-grid form-grid-2">([\s\S]*?)(?=<div class="form-grid form-grid-2">|<div class="form-field">\s*<div class="form-label-row">)/g)];
+      assert.ok(gridRows.length >= 5, "Expected 5 .form-grid-2 rows in #contactAttorneyForm");
+
+      const langSettingRow = gridRows[3][0];
+      assert.ok(langSettingRow.includes(`class="form-field-stack"`));
+      assert.ok(langSettingRow.includes(`id="contactAttLang"`));
+      assert.ok(langSettingRow.includes(`id="contactAttLangOtherWrap"`));
+      assert.ok(langSettingRow.includes(`id="contactAttSetting"`));
+      assert.ok(!langSettingRow.includes(`id="contactAttDeadline"`));
+
+      const deadlineExpeditedRow = gridRows[4][0];
+      assert.ok(deadlineExpeditedRow.includes(`id="contactAttDeadline"`));
+      assert.ok(deadlineExpeditedRow.includes(`id="contactAttExpedited"`));
+    });
+
+    it("verifies Google Maps embed loading=lazy, mobile touch-scroll guard HTML/CSS/JS, and location.mapInteractBtn i18n across all 4 languages", () => {
+      const locationMatch = html.match(/<section[^>]*id="location"[\s\S]*?<\/section>/);
+      assert.ok(locationMatch, "Missing #location section");
+      const locationHtml = locationMatch[0];
+
+      // #officeMapFrame wraps .location-map-iframe (loading="lazy") and #mapInteractBtn
+      const frameMatch = locationHtml.match(
+        /<div\s+class="location-map-frame"\s+id="officeMapFrame">([\s\S]*?)<\/div>\s*<div\s+class="location-map-caption">/
+      );
+      assert.ok(frameMatch, "Missing #officeMapFrame wrapping iframe and guard button");
+      const frameHtml = frameMatch[1];
+      assert.match(frameHtml, /<iframe[^>]*class="location-map-iframe"[^>]*loading="lazy"/);
+      assert.match(
+        frameHtml,
+        /<button[^>]*class="location-map-guard"[^>]*id="mapInteractBtn"[^>]*aria-pressed="false"[^>]*aria-controls="officeMapFrame"/
+      );
+      assert.match(
+        frameHtml,
+        /<span[^>]*class="location-map-guard-pill"[^>]*data-i18n="location\.mapInteractBtn"/
+      );
+
+      // CSS guard behavior: pan-y, >=44px pill with AAA #FAF7F2 on #1E3A34, mobile pointer-events: none, desktop hide + pointer-events: auto
+      assert.match(mainCss, /\.location-map-guard\s*\{[^}]*touch-action:\s*pan-y;/);
+      assert.match(
+        mainCss,
+        /\.location-map-guard-pill\s*\{[^}]*min-height:\s*44px;[^}]*background-color:\s*var\(--brand-primary\);[^}]*color:\s*var\(--bg-canvas\);/
+      );
+      assert.ok(
+        contrastRatio("#FAF7F2", "#1E3A34") >= 7.0,
+        "Map guard pill #FAF7F2 on #1E3A34 must meet WCAG AAA (>= 7.0:1)"
+      );
+      assert.match(
+        mainCss,
+        /@media\s*\(hover:\s*none\),\s*\(pointer:\s*coarse\),\s*\(max-width:\s*959px\)\s*\{[\s\S]*?\.location-map-frame:not\(\.is-interactive\)\s*\.location-map-iframe\s*\{\s*pointer-events:\s*none;\s*\}[\s\S]*?\.location-map-guard\s*\{\s*display:\s*flex;\s*\}[\s\S]*?\.location-map-frame\.is-interactive\s*\.location-map-guard\s*\{\s*display:\s*none;\s*\}/
+      );
+      assert.match(
+        mainCss,
+        /@media\s*\(hover:\s*hover\)\s*and\s*\(pointer:\s*fine\)\s*and\s*\(min-width:\s*960px\)\s*\{[\s\S]*?\.location-map-guard\s*\{\s*display:\s*none;\s*\}[\s\S]*?\.location-map-iframe\s*\{\s*pointer-events:\s*auto;\s*\}/
+      );
+
+      // i18n keys for location.mapInteractBtn in all 4 languages
+      for (const lang of ["en", "fr", "ht", "es"]) {
+        const val = I18N_DICTIONARIES[lang]?.location?.mapInteractBtn;
+        assert.equal(typeof val, "string", `Missing location.mapInteractBtn for ${lang}`);
+        assert.ok(val.trim().length > 0, `Empty location.mapInteractBtn for ${lang}`);
+      }
+
+      // JS initLocationMapGuard() activation and outside click/touchstart reset
+      const guardFnMatch = mainJs.match(/function initLocationMapGuard\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(guardFnMatch, "Missing initLocationMapGuard() in scripts/main.js");
+      const guardFn = guardFnMatch[0];
+      assert.ok(guardFn.includes(`document.getElementById("officeMapFrame")`) && guardFn.includes(`document.getElementById("mapInteractBtn")`));
+      assert.ok(guardFn.includes(`mapFrame.classList.toggle("is-interactive", active)`));
+      assert.ok(guardFn.includes(`interactBtn.setAttribute("aria-pressed", active ? "true" : "false")`));
+      assert.ok(guardFn.includes(`document.addEventListener("click", handleOutsideInteraction)`));
+      assert.ok(guardFn.includes(`document.addEventListener("touchstart", handleOutsideInteraction`));
+      assert.ok(mainJs.includes("initLocationMapGuard();"), "DOMContentLoaded must invoke initLocationMapGuard()");
+
+      // Dynamic execution test of initLocationMapGuard()
+      const frameClasses = new Set();
+      const btnAttrs = new Map([["aria-pressed", "false"]]);
+      const btnListeners = new Map();
+      const docListeners = new Map();
+
+      class FakeNode {}
+      const insideChild = new FakeNode();
+      const outsideTarget = new FakeNode();
+
+      const mockMapFrame = Object.assign(new FakeNode(), {
+        classList: {
+          toggle(name, force) {
+            if (force) frameClasses.add(name);
+            else frameClasses.delete(name);
+          },
+          contains(name) {
+            return frameClasses.has(name);
+          },
+        },
+        contains(target) {
+          return target === mockMapFrame || target === insideChild;
+        },
+      });
+      const mockInteractBtn = Object.assign(new FakeNode(), {
+        setAttribute(k, v) {
+          btnAttrs.set(k, String(v));
+        },
+        addEventListener(type, fn) {
+          btnListeners.set(type, fn);
+        },
+      });
+      const mockDocument = {
+        getElementById(id) {
+          if (id === "officeMapFrame") return mockMapFrame;
+          if (id === "mapInteractBtn") return mockInteractBtn;
+          return null;
+        },
+        addEventListener(type, fn) {
+          if (!docListeners.has(type)) docListeners.set(type, []);
+          docListeners.get(type).push(fn);
+        },
+      };
+
+      const runGuard = new Function("document", "Node", `${guardFn}; return initLocationMapGuard;`)(
+        mockDocument,
+        FakeNode
+      );
+      runGuard();
+
+      // Click activates interactive mode
+      let stopped = false;
+      btnListeners.get("click")({ stopPropagation() { stopped = true; } });
+      assert.equal(stopped, true);
+      assert.equal(mockMapFrame.classList.contains("is-interactive"), true);
+      assert.equal(btnAttrs.get("aria-pressed"), "true");
+
+      // Inside click does NOT deactivate
+      for (const fn of docListeners.get("click") || []) fn({ target: insideChild });
+      assert.equal(mockMapFrame.classList.contains("is-interactive"), true);
+
+      // Outside click deactivates
+      for (const fn of docListeners.get("click") || []) fn({ target: outsideTarget });
+      assert.equal(mockMapFrame.classList.contains("is-interactive"), false);
+      assert.equal(btnAttrs.get("aria-pressed"), "false");
+
+      // Re-activate then outside touchstart deactivates
+      btnListeners.get("click")({ stopPropagation() {} });
+      assert.equal(mockMapFrame.classList.contains("is-interactive"), true);
+      for (const fn of docListeners.get("touchstart") || []) fn({ target: outsideTarget });
+      assert.equal(mockMapFrame.classList.contains("is-interactive"), false);
+      assert.equal(btnAttrs.get("aria-pressed"), "false");
     });
   });
 

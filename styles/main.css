@@ -2074,6 +2074,13 @@ a.contact-method-item:hover {
   }
 }
 
+.form-field-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  min-width: 0;
+}
+
 .form-field {
   display: flex;
   flex-direction: column;
@@ -2420,6 +2427,7 @@ a.contact-method-item:hover {
 }
 
 .location-map-frame {
+  position: relative;
   border-radius: var(--radius-md);
   overflow: hidden;
   background-color: var(--bg-surface);
@@ -2436,6 +2444,61 @@ a.contact-method-item:hover {
 @media (min-width: 768px) {
   .location-map-iframe {
     height: 420px;
+  }
+}
+
+.location-map-guard {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: none;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 12px;
+  background: transparent;
+  border: 0;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+
+.location-map-guard-pill {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-primary);
+  color: var(--bg-canvas);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-elevated);
+}
+
+.location-map-frame.is-interactive .location-map-guard {
+  display: none;
+}
+
+@media (hover: none), (pointer: coarse), (max-width: 959px) {
+  .location-map-frame:not(.is-interactive) .location-map-iframe {
+    pointer-events: none;
+  }
+
+  .location-map-guard {
+    display: flex;
+  }
+
+  .location-map-frame.is-interactive .location-map-guard {
+    display: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (min-width: 960px) {
+  .location-map-guard {
+    display: none;
+  }
+
+  .location-map-iframe {
+    pointer-events: auto;
   }
 }
 

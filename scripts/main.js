@@ -7,13 +7,13 @@
 import {
   submitAttorneyReferral,
   submitConsultation,
-} from "./api-client.js?v=20261130g";
+} from "./api-client.js?v=20261130h";
 import {
   SUPPORTED_LANGUAGES,
   applyTranslations,
   getCurrentLanguage,
   getTranslation,
-} from "./i18n.js?v=20261130g";
+} from "./i18n.js?v=20261130h";
 
 const LANG_STORAGE_KEY = "carver_pathways_lang";
 const FOCUSABLE_SELECTOR =
@@ -1210,6 +1210,34 @@ function initScrollReveal() {
   elements.forEach((el) => observer.observe(el));
 }
 
+function initLocationMapGuard() {
+  const mapFrame = document.getElementById("officeMapFrame");
+  const interactBtn = document.getElementById("mapInteractBtn");
+  if (!mapFrame || !interactBtn) return;
+
+  const setInteractive = (active) => {
+    mapFrame.classList.toggle("is-interactive", active);
+    interactBtn.setAttribute("aria-pressed", active ? "true" : "false");
+  };
+
+  interactBtn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    setInteractive(true);
+  });
+
+  const handleOutsideInteraction = (event) => {
+    if (!mapFrame.classList.contains("is-interactive")) return;
+    if (event.target instanceof Node && !mapFrame.contains(event.target)) {
+      setInteractive(false);
+    }
+  };
+
+  document.addEventListener("click", handleOutsideInteraction);
+  document.addEventListener("touchstart", handleOutsideInteraction, {
+    passive: true,
+  });
+}
+
 /* ==========================================================================
    Initialize Application
    ========================================================================== */
@@ -1222,5 +1250,6 @@ document.addEventListener("DOMContentLoaded", () => {
   initFaqAccordion();
   initForms();
   initPrivacyModal();
+  initLocationMapGuard();
   initScrollReveal();
 });
