@@ -840,17 +840,6 @@ h4 {
   }
 }
 
-@media (min-width: 960px) {
-  .hero-section {
-    min-height: calc(100vh - var(--header-height));
-    min-height: calc(100svh - var(--header-height));
-    display: flex;
-    align-items: center;
-    padding-top: clamp(20px, 3.2vh, 44px);
-    padding-bottom: clamp(24px, 3.6vh, 48px);
-  }
-}
-
 .botanical-accent {
   position: absolute;
   pointer-events: none;
@@ -895,7 +884,6 @@ h4 {
 
 @media (min-width: 960px) {
   .hero-grid {
-    width: 100%;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: 48px;
   }
@@ -1047,52 +1035,6 @@ h4 {
   background-color: var(--brand-sage-soft);
   color: var(--brand-primary);
   flex-shrink: 0;
-}
-
-@media (min-width: 960px) and (max-height: 840px) {
-  .hero-section .h1-hero {
-    font-size: clamp(2.35rem, min(4.2vw, 6vh), 3.65rem);
-  }
-
-  .hero-subtitle {
-    margin-top: 14px;
-  }
-
-  .hero-ctas {
-    margin-top: 22px;
-  }
-
-  .hero-trust-list {
-    margin-top: 18px;
-    gap: 8px 18px;
-  }
-
-  .hero-visual {
-    max-width: clamp(340px, 46vh, 470px);
-  }
-
-  .hero-frame-backdrop {
-    padding: 11px;
-  }
-
-  .hero-floating-badge {
-    margin-top: 12px;
-    padding: 10px 14px;
-  }
-}
-
-@media (min-width: 960px) and (max-height: 700px) {
-  .hero-section {
-    padding-block: 14px;
-  }
-
-  .hero-section .h1-hero {
-    font-size: clamp(2.15rem, 5.4vh, 3rem);
-  }
-
-  .hero-visual {
-    max-width: clamp(300px, 44vh, 400px);
-  }
 }
 
 /* ==========================================================================

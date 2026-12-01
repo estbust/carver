@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130a", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130a", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130a", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130a", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130a", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130b", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130b", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130b", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,11 +182,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130a"));
-      assert.ok(html.includes("styles/main.css?v=20261130a"));
-      assert.ok(html.includes("scripts/main.js?v=20261130a"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130a"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130a"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130b"));
+      assert.ok(html.includes("styles/main.css?v=20261130b"));
+      assert.ok(html.includes("scripts/main.js?v=20261130b"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130b"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130b"));
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
       assert.equal(headRes.statusCode, 200);
@@ -1096,59 +1096,41 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.match(mainCss, /\.location-map-iframe\s*\{/);
     });
 
-    it("verifies desktop full-viewport hero framing (>=960px), .hero-grid width: 100%, static badge, and laptop max-height ergonomics", () => {
-      // Base mobile .hero-section preserves natural flow without forced 100vh/100svh or flex centering
+    it("verifies restored editorial hero preserves full var(--text-h1) typography without max-height shrinking and keeps .hero-floating-badge in static flow", () => {
+      // .h1-hero uses full var(--text-h1) editorial sizing without overrides
+      const h1HeroBlocks = [...mainCss.matchAll(/\.h1-hero\s*\{[^}]+\}/g)];
+      assert.equal(h1HeroBlocks.length, 1, "Expected a single .h1-hero rule without shrinking overrides");
+      assert.match(h1HeroBlocks[0][0], /font-size:\s*var\(--text-h1\);/);
+      assert.match(h1HeroBlocks[0][0], /line-height:\s*1\.08;/);
+      assert.match(tokensCss, /--text-h1:\s*clamp\(2\.5rem,\s*4\.8vw,\s*4\.25rem\);/);
+
+      // Zero max-height hero/H1 shrinking media queries or 100vh/100svh hero squeezing
+      assert.ok(!/@media[^{]*max-height/.test(mainCss), "styles/main.css must not contain max-height shrinking media queries");
+      assert.ok(!/\.hero-section\s+\.h1-hero/.test(mainCss), "styles/main.css must not override .hero-section .h1-hero sizing");
+      assert.ok(!/100s?vh/.test(mainCss), "styles/main.css must not squeeze .hero-section with 100vh/100svh");
+
+      // Natural editorial hero framing & 2-column desktop grid
       const baseHeroBlock = mainCss.match(/\.hero-section\s*\{[^}]+\}/);
       assert.ok(baseHeroBlock, "Missing base .hero-section rule");
-      assert.ok(!/100s?vh/.test(baseHeroBlock[0]), "Mobile base .hero-section must not force 100vh/100svh");
-      assert.ok(!/display:\s*flex/.test(baseHeroBlock[0]), "Mobile base .hero-section must not force display: flex");
+      assert.match(baseHeroBlock[0], /padding-top:\s*32px;/);
+      assert.match(baseHeroBlock[0], /padding-bottom:\s*64px;/);
+      assert.ok(!/display:\s*flex/.test(baseHeroBlock[0]), ".hero-section must not force flex centering");
+      assert.match(
+        mainCss,
+        /@media\s*\(min-width:\s*900px\)\s*\{\s*\.hero-section\s*\{[^}]*padding-top:\s*44px;[^}]*padding-bottom:\s*88px;/
+      );
+      assert.match(
+        mainCss,
+        /@media\s*\(min-width:\s*960px\)\s*\{\s*\.hero-grid\s*\{[^}]*grid-template-columns:\s*minmax\(0,\s*7fr\)\s*minmax\(0,\s*5fr\);[^}]*gap:\s*48px;/
+      );
 
-      // Desktop >=960px full-viewport framing
-      const desktopHeroMatch = mainCss.match(/@media\s*\(min-width:\s*960px\)\s*\{\s*\.hero-section\s*\{([^}]+)\}\s*\}/);
-      assert.ok(desktopHeroMatch, "Missing @media (min-width: 960px) .hero-section rule");
-      const desktopHeroBody = desktopHeroMatch[1];
-      const vhIdx = desktopHeroBody.indexOf("min-height: calc(100vh - var(--header-height));");
-      const svhIdx = desktopHeroBody.indexOf("min-height: calc(100svh - var(--header-height));");
-      assert.ok(vhIdx !== -1, "Desktop .hero-section must define 100vh fallback min-height");
-      assert.ok(svhIdx !== -1 && svhIdx > vhIdx, "Desktop .hero-section must override with 100svh min-height");
-      assert.match(desktopHeroBody, /display:\s*flex;/);
-      assert.match(desktopHeroBody, /align-items:\s*center;/);
-      assert.match(desktopHeroBody, /padding-top:\s*clamp\(20px,\s*3\.2vh,\s*44px\);/);
-      assert.match(desktopHeroBody, /padding-bottom:\s*clamp\(24px,\s*3\.6vh,\s*48px\);/);
-
-      // .hero-grid width: 100% inside flex .hero-section at >=960px
-      const desktopHeroGridMatch = mainCss.match(/@media\s*\(min-width:\s*960px\)\s*\{\s*\.hero-grid\s*\{([^}]+)\}\s*\}/);
-      assert.ok(desktopHeroGridMatch, "Missing @media (min-width: 960px) .hero-grid rule");
-      assert.match(desktopHeroGridMatch[1], /width:\s*100%;/);
-      assert.match(desktopHeroGridMatch[1], /grid-template-columns:\s*minmax\(0,\s*7fr\)\s*minmax\(0,\s*5fr\);/);
-      assert.match(desktopHeroGridMatch[1], /gap:\s*48px;/);
-
-      // Height-adaptive laptop media queries ordered cleanly: 840px before 700px
-      const mq840Regex = /@media\s*\(min-width:\s*960px\)\s*and\s*\(max-height:\s*840px\)\s*\{([\s\S]*?)\n\}/;
-      const mq700Regex = /@media\s*\(min-width:\s*960px\)\s*and\s*\(max-height:\s*700px\)\s*\{([\s\S]*?)\n\}/;
-      const mq840Match = mainCss.match(mq840Regex);
-      const mq700Match = mainCss.match(mq700Regex);
-      assert.ok(mq840Match, "Missing @media (min-width: 960px) and (max-height: 840px) block");
-      assert.ok(mq700Match, "Missing @media (min-width: 960px) and (max-height: 700px) block");
-      assert.ok(mq840Match.index < mq700Match.index, "max-height: 840px block must precede max-height: 700px block");
-
-      const mq840Body = mq840Match[1];
-      assert.match(mq840Body, /\.hero-section\s+\.h1-hero\s*\{[^}]*font-size:\s*clamp\(2\.35rem,\s*min\(4\.2vw,\s*6vh\),\s*3\.65rem\);/);
-      assert.match(mq840Body, /\.hero-subtitle\s*\{[^}]*margin-top:\s*14px;/);
-      assert.match(mq840Body, /\.hero-ctas\s*\{[^}]*margin-top:\s*22px;/);
-      assert.match(mq840Body, /\.hero-trust-list\s*\{[^}]*margin-top:\s*18px;/);
-      assert.match(mq840Body, /\.hero-visual\s*\{[^}]*max-width:\s*clamp\(340px,\s*46vh,\s*470px\);/);
-      assert.match(mq840Body, /\.hero-frame-backdrop\s*\{[^}]*padding:\s*11px;/);
-      assert.match(mq840Body, /\.hero-floating-badge\s*\{[^}]*margin-top:\s*12px;[^}]*padding:\s*10px\s+14px;/);
-      assert.ok(!/position:\s*absolute/.test(mq840Body) && !/margin-top:\s*-/.test(mq840Body), "840px query must keep .hero-floating-badge in static flow");
-
-      const mq700Body = mq700Match[1];
-      assert.match(mq700Body, /\.hero-section\s*\{[^}]*padding-block:\s*14px;/);
-      assert.match(mq700Body, /\.hero-section\s+\.h1-hero\s*\{[^}]*font-size:\s*clamp\(2\.15rem,\s*5\.4vh,\s*3rem\);/);
-      assert.match(mq700Body, /\.hero-visual\s*\{[^}]*max-width:\s*clamp\(300px,\s*44vh,\s*400px\);/);
-
-      // Global --text-h1 token remains untouched
-      assert.match(tokensCss, /--text-h1:\s*clamp\(2\.5rem,\s*4\.8vw,\s*4\.25rem\);/);
+      // .hero-floating-badge stays in static document flow
+      const heroBadgeBlocks = [...mainCss.matchAll(/\.hero-floating-badge\s*\{[^}]+\}/g)];
+      assert.equal(heroBadgeBlocks.length, 1, "Expected a single .hero-floating-badge rule");
+      assert.match(heroBadgeBlocks[0][0], /display:\s*flex;/);
+      assert.match(heroBadgeBlocks[0][0], /margin-top:\s*16px;/);
+      assert.ok(!/position:\s*absolute/.test(heroBadgeBlocks[0][0]), ".hero-floating-badge must stay in static flow");
+      assert.ok(!/margin-top:\s*-/.test(heroBadgeBlocks[0][0]), ".hero-floating-badge must not use negative margin-top");
     });
   });
 
