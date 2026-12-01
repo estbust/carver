@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130h", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130h", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130h", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130i", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130i", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130h"));
-      assert.ok(html.includes("styles/main.css?v=20261130h"));
-      assert.ok(html.includes("scripts/main.js?v=20261130h"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130h"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130h"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130i"));
+      assert.ok(html.includes("styles/main.css?v=20261130i"));
+      assert.ok(html.includes("scripts/main.js?v=20261130i"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130i"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130i"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130h" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130i" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130h" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130i" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130h" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130i" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -224,11 +224,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130h with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130i with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130h",
+        path: "/images/carver-logo.webp?v=20261130i",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1670,6 +1670,110 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       for (const fn of docListeners.get("touchstart") || []) fn({ target: outsideTarget });
       assert.equal(mockMapFrame.classList.contains("is-interactive"), false);
       assert.equal(btnAttrs.get("aria-pressed"), "false");
+    });
+
+    it("verifies payment-plan copy across decision points & all 4 languages, 7th FAQ (#faq-ans-7), 4th reassurance cue, and zero invented pricing ($)", () => {
+      // Zero legacy 20261130h cache-bust tokens remain
+      assert.ok(!html.includes("20261130h"), "Legacy cache-bust 20261130h must not remain in index.html");
+      assert.ok(!mainJs.includes("20261130h"), "Legacy cache-bust 20261130h must not remain in scripts/main.js");
+
+      // Zero invented pricing ($) in index.html or scripts/i18n.js
+      assert.ok(!html.includes("$"), "index.html must not contain invented $ pricing");
+      assert.ok(!i18nSrc.includes("$"), "scripts/i18n.js must not contain invented $ pricing");
+
+      // HTML key decision points include payment plans copy
+      const htmlChecks = [
+        [
+          "process.s1Body",
+          /<p[^>]*data-i18n="process\.s1Body">([\s\S]*?)<\/p>/,
+          [/fees and payment plans/i],
+        ],
+        [
+          "attorneys.deliverables.turnaroundDesc",
+          /<p[^>]*data-i18n="attorneys\.deliverables\.turnaroundDesc">([\s\S]*?)<\/p>/,
+          [/payment plans available for clients/i],
+        ],
+        [
+          "faq.items.0.a",
+          /<p[^>]*data-i18n="faq\.items\.0\.a">([\s\S]*?)<\/p>/,
+          [/payment plans/i, /one 3-hour session/i, /2 sessions of 1 hour and 30 minutes each/i],
+        ],
+        [
+          "faq.items.6.q",
+          /<span[^>]*data-i18n="faq\.items\.6\.q">([\s\S]*?)<\/span>/,
+          [/payment plans/i],
+        ],
+        [
+          "faq.items.6.a",
+          /<p[^>]*data-i18n="faq\.items\.6\.a">([\s\S]*?)<\/p>/,
+          [/offer payment plans/i, /free 15-minute phone consultation/i],
+        ],
+        [
+          "contact.cue4",
+          /<span[^>]*data-i18n="contact\.cue4">([\s\S]*?)<\/span>/,
+          [/payment plans available/i],
+        ],
+      ];
+
+      for (const [key, regex, patterns] of htmlChecks) {
+        const match = html.match(regex);
+        assert.ok(match, `Missing ${key} in index.html`);
+        const normalized = match[1].replace(/\s+/g, " ").trim();
+        for (const pattern of patterns) {
+          assert.match(normalized, pattern, `Expected ${key} in index.html to match ${pattern}`);
+        }
+      }
+
+      // 7th FAQ item (#faq-ans-7) and all 7 .faq-item elements wired cleanly
+      const faqSectionMatch = html.match(/<section[^>]*id="faq"[\s\S]*?<\/section>/);
+      assert.ok(faqSectionMatch, "Missing #faq section");
+      const faqHtml = faqSectionMatch[0];
+      assert.equal([...faqHtml.matchAll(/class="faq-item"/g)].length, 7, "Expected 7 .faq-item elements");
+      assert.equal([...faqHtml.matchAll(/class="faq-trigger"/g)].length, 7, "Expected 7 .faq-trigger buttons");
+      assert.match(
+        faqHtml,
+        /<button[^>]*class="faq-trigger"[^>]*aria-expanded="false"[^>]*aria-controls="faq-ans-7"[^>]*>/
+      );
+      assert.match(faqHtml, /<div\s+class="faq-answer"\s+id="faq-ans-7"\s+hidden>/);
+
+      // initFaqAccordion() queries .faq-trigger dynamically
+      const faqFnMatch = mainJs.match(/function initFaqAccordion\(\)\s*\{[\s\S]*?\n\}/);
+      assert.ok(faqFnMatch, "Missing initFaqAccordion() in scripts/main.js");
+      assert.ok(faqFnMatch[0].includes(`document.querySelectorAll(".faq-trigger")`), "initFaqAccordion must query .faq-trigger dynamically");
+
+      // 4th reassurance cue inside .reassurance-strip with checkmark SVG
+      const reassuranceMatch = html.match(/<div class="reassurance-strip">([\s\S]*?)<\/div>\s*<\/div>\s*<!-- Right Pane/);
+      assert.ok(reassuranceMatch, "Missing .reassurance-strip block");
+      assert.equal([...reassuranceMatch[1].matchAll(/class="reassurance-item"/g)].length, 4, "Expected 4 .reassurance-item elements");
+      assert.match(
+        reassuranceMatch[1],
+        /<div class="reassurance-item">\s*<svg[\s\S]*?<path d="M20 6 9 17l-5-5"\s*\/>\s*<\/svg>\s*<span data-i18n="contact\.cue4">/
+      );
+
+      // Payment-plan copy across all 4 locales (en, fr, ht, es)
+      const paymentTerms = {
+        en: /payment plan/i,
+        fr: /plans? de paiement|options de paiement/i,
+        ht: /plan peman/i,
+        es: /planes? de pago|plan de pago/i,
+      };
+      for (const lang of ["en", "fr", "ht", "es"]) {
+        const dict = I18N_DICTIONARIES[lang];
+        const entries = [
+          ["process.s1Body", dict?.process?.s1Body],
+          ["attorneys.deliverables.turnaroundDesc", dict?.attorneys?.deliverables?.turnaroundDesc],
+          ["faq.items.0.a", dict?.faq?.items?.[0]?.a],
+          ["faq.items.6.q", dict?.faq?.items?.[6]?.q],
+          ["faq.items.6.a", dict?.faq?.items?.[6]?.a],
+          ["contact.cue4", dict?.contact?.cue4],
+        ];
+        assert.equal(dict?.faq?.items?.length, 7, `Expected 7 FAQ items for ${lang}`);
+        for (const [key, val] of entries) {
+          assert.equal(typeof val, "string", `Missing ${key} for ${lang}`);
+          assert.ok(val.trim().length > 0, `Empty ${key} for ${lang}`);
+          assert.match(val, paymentTerms[lang], `${lang}.${key} must mention payment plans`);
+        }
+      }
     });
   });
 

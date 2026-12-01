@@ -87,7 +87,7 @@ export const I18N_DICTIONARIES = {
       s1Num: "01 · STEP ONE",
       s1Title: "Free Phone Consultation",
       s1Body:
-        "Speak with our team at no cost to understand your case, confirm the evaluation length, and check if an expedited timeline is needed.",
+        "Speak with our team at no cost to understand your case, confirm your session format, review fees and payment plans, and check if an expedited timeline is needed.",
       s2Num: "02 · STEP TWO",
       s2Title: "Clinical Evaluation Session",
       s2Body:
@@ -168,7 +168,7 @@ export const I18N_DICTIONARIES = {
           "Seamless communication with our clinicians from intake confirmation through report delivery—supporting English, French, and Haitian Creole assessments or coordinated interpreters.",
         turnaroundTitle: "Standard & Expedited Turnaround Options",
         turnaroundDesc:
-          "Predictable timelines for routine petitions plus prioritized scheduling and expedited report preparation for urgent USCIS or immigration court deadlines.",
+          "Predictable timelines for routine petitions plus prioritized scheduling and expedited report preparation for urgent USCIS or immigration court deadlines, with payment plans available for clients.",
       },
       jumpReferralBtn: "Submit an Attorney Referral",
     },
@@ -212,7 +212,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "How do I get started and what happens during the free phone consultation?",
-          a: "Reach out by phone at (475) 277-2906 or submit the short consultation form below. During your free 15-minute phone call, we listen to your goals, help decide between one 3-hour session or 2 sessions of 1 hour and 30 minutes each, review fees and scheduling options, and confirm whether you need an expedited timeline.",
+          a: "Reach out by phone at (475) 277-2906 or submit the short consultation form below. During your free 15-minute phone call, we listen to your goals, help decide between one 3-hour session or 2 sessions of 1 hour and 30 minutes each, review fees, payment plans, and scheduling options, and confirm whether you need an expedited timeline.",
         },
         {
           q: "Can I complete my psychological evaluation virtually?",
@@ -234,6 +234,10 @@ export const I18N_DICTIONARIES = {
           q: "What languages does your team offer?",
           a: "Our clinical team conducts evaluations directly in English, French, and Haitian Creole. For Spanish and other languages, we gladly coordinate qualified medical/legal interpretation so you can speak in the language where you feel safest.",
         },
+        {
+          q: "Do you offer payment plans for psychological evaluations?",
+          a: "Yes. We understand that immigration evaluations often come alongside legal and family expenses, so we offer payment plans to help make the process more manageable. During your free 15-minute phone consultation, we clearly walk through fees and available payment plan options before you schedule.",
+        },
       ],
     },
     contact: {
@@ -248,6 +252,7 @@ export const I18N_DICTIONARIES = {
       cue1: "Free 15-minute phone consultation before any commitment",
       cue2: "Direct in-person & telehealth availability",
       cue3: "Spanish & additional languages supported via interpreter",
+      cue4: "Payment plans available for psychological evaluations",
       toggleClient: "I am seeking an evaluation",
       toggleAttorney: "I am an immigration attorney",
     },
@@ -507,7 +512,7 @@ export const I18N_DICTIONARIES = {
       s1Num: "01 · ÉTAPE UNE",
       s1Title: "Consultation Téléphonique Gratuite",
       s1Body:
-        "Échangez sans frais avec notre équipe pour préciser votre dossier, la durée de l'évaluation et les besoins d'urgence.",
+        "Échangez sans frais avec notre équipe pour discuter de votre dossier, confirmer le format de séance, passer en revue les tarifs et plans de paiement, et vérifier les délais.",
       s2Num: "02 · ÉTAPE DEUX",
       s2Title: "Séance d'Évaluation Clinique",
       s2Body:
@@ -588,7 +593,7 @@ export const I18N_DICTIONARIES = {
           "Communication fluide avec nos cliniciennes, de la confirmation d'admission jusqu'à la remise du rapport—en anglais, français et créole haïtien, ou avec interprètes coordonnés.",
         turnaroundTitle: "Délais standards et options accélérées",
         turnaroundDesc:
-          "Échéanciers prévisibles pour les requêtes courantes, plus planification prioritaire et préparation accélérée des rapports pour les délais urgents de l'USCIS ou du tribunal d'immigration.",
+          "Échéanciers prévisibles pour les requêtes courantes, plus planification prioritaire et préparation accélérée des rapports pour les délais urgents de l'USCIS ou du tribunal d'immigration, avec plans de paiement offerts aux clients.",
       },
       jumpReferralBtn: "Soumettre une Référence d'Avocat",
     },
@@ -631,7 +636,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "Comment commencer et que se passe-t-il lors de la consultation gratuite ?",
-          a: "Appelez-nous au (475) 277-2906 ou envoyez le court formulaire ci-dessous. Lors de cet appel gratuit de 15 minutes, nous écoutons vos objectifs, choisissons ensemble une séance unique de 3 heures ou 2 séances de 1 heure et 30 minutes chacune, et présentons les honoraires et délais.",
+          a: "Appelez-nous au (475) 277-2906 ou envoyez le court formulaire ci-dessous. Lors de cet appel gratuit de 15 minutes, nous écoutons vos objectifs, choisissons ensemble une séance unique de 3 heures ou 2 séances de 1 heure et 30 minutes chacune, et présentons les honoraires, les plans de paiement et les délais.",
         },
         {
           q: "Puis-je effectuer mon évaluation psychologique à distance ?",
@@ -653,6 +658,10 @@ export const I18N_DICTIONARIES = {
           q: "Quelles langues votre équipe parle-t-elle ?",
           a: "Notre équipe réalise directement les évaluations en anglais, en français et en créole haïtien. Pour l'espagnol et d'autres langues, nous coordonnons des interprètes qualifiés.",
         },
+        {
+          q: "Proposez-vous des plans de paiement pour les évaluations psychologiques ?",
+          a: "Oui. Nous savons que les démarches d'immigration s'accompagnent souvent d'importantes dépenses familiales et juridiques ; c'est pourquoi nous proposons des plans de paiement pour faciliter votre parcours. Lors de votre appel gratuit de 15 minutes, nous présentons nos tarifs en toute transparence ainsi que les options de paiement disponibles avant toute prise de rendez-vous.",
+        },
       ],
     },
     contact: {
@@ -667,6 +676,7 @@ export const I18N_DICTIONARIES = {
       cue1: "Appel gratuit de 15 minutes sans engagement",
       cue2: "Rendez-vous en personne ou par télésanté",
       cue3: "Coordination d'interprète disponible pour l'espagnol et d'autres langues",
+      cue4: "Plans de paiement disponibles pour les évaluations",
       toggleClient: "Je cherche une évaluation",
       toggleAttorney: "Je suis avocat en immigration",
     },
@@ -926,7 +936,7 @@ export const I18N_DICTIONARIES = {
       s1Num: "01 · PREMYE ETAP",
       s1Title: "Konsiltasyon Telefòn Gratis",
       s1Body:
-        "Pale ak ekip nou an gratis pou nou konprann dosye w la, konfime konbyen sesyon li pran, epi wè si w bezwen yon delè rapid.",
+        "Pale ak ekip nou an gratis pou nou konprann dosye w la, konfime fòma seyans lan, revize frè ak plan peman yo, epi wè si w bezwen yon delè rapid.",
       s2Num: "02 · DEZYÈM ETAP",
       s2Title: "Sesyon Evalyasyon Klinik",
       s2Body:
@@ -1007,7 +1017,7 @@ export const I18N_DICTIONARIES = {
           "Kominikasyon fasil ak klinisyèn nou yo depi konfimasyon premye randevou a rive nan livrezon rapò a—an Anglè, Fransè ak Kreyòl Ayisyen oswa avèk entèprèt kowòdone.",
         turnaroundTitle: "Opsyon Delè Nòmal ak Delè Rapid",
         turnaroundDesc:
-          "Delè klè pou demann nòmal yo, plis randevou priyoritè ak preparasyon rapò pi vit pou dat limit ijan USCIS oswa tribinal imigrasyon.",
+          "Delè klè pou demann nòmal yo, plis randevou priyoritè ak preparasyon rapò pi vit pou dat limit ijan USCIS oswa tribinal imigrasyon, avèk plan peman ki disponib pou kliyan yo.",
       },
       jumpReferralBtn: "Voye yon Referans Avoka",
     },
@@ -1050,7 +1060,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "Kijan pou m kòmanse epi kisa k rive pandan apèl gratis la?",
-          a: "Rele nan (475) 277-2906 oswa voye ti fòm ki anba a. Pandan apèl gratis 15 minit la, n ap koute objektif ou, ede w chwazi ant yon sèl seyans 3 èdtan oswa 2 seyans 1 èdtan ak 30 minit chak, revize frè ak orè yo, epi konfime si w bezwen yon delè rapid.",
+          a: "Rele nan (475) 277-2906 oswa voye ti fòm ki anba a. Pandan apèl gratis 15 minit la, n ap koute objektif ou, ede w chwazi ant yon sèl seyans 3 èdtan oswa 2 seyans 1 èdtan ak 30 minit chak, revize frè yo, plan peman ak orè yo, epi konfime si w bezwen yon delè rapid.",
         },
         {
           q: "Èske m ka fè evalyasyon sikolojik la anliy?",
@@ -1072,6 +1082,10 @@ export const I18N_DICTIONARIES = {
           q: "Ki lang ekip ou a pale?",
           a: "Ekip nou an fè evalyasyon dirèkteman an Anglè, Fransè ak Kreyòl Ayisyen. Pou Panyòl ak lòt lang, nou ka kowòdone yon entèprèt kalifye.",
         },
+        {
+          q: "Èske nou ofri plan peman pou evalyasyon sikolojik yo?",
+          a: "Wi. Nou konprann souvan evalyasyon imigrasyon yo vini an menm tan ak depans avoka ak fanmi, kidonk nou ofri plan peman pou rann pwosesis la pi fasil. Pandan apèl gratis 15 minit la, n ap esplike pri yo klèman ak opsyon plan peman ki disponib yo anvan w pran randevou.",
+        },
       ],
     },
     contact: {
@@ -1086,6 +1100,7 @@ export const I18N_DICTIONARIES = {
       cue1: "Apèl gratis 15 minit anvan okenn angajman",
       cue2: "Sesyon an pèsòn oswa pa videyo",
       cue3: "Sipò ak entèprèt pou Panyòl ak lòt lang",
+      cue4: "Plan peman disponib pou evalyasyon sikolojik yo",
       toggleClient: "Mwen bezwen yon evalyasyon",
       toggleAttorney: "Mwen se yon avoka imigrasyon",
     },
@@ -1345,7 +1360,7 @@ export const I18N_DICTIONARIES = {
       s1Num: "01 · PASO UNO",
       s1Title: "Consulta Telefónica Gratuita",
       s1Body:
-        "Hable sin costo con nuestro equipo para revisar su caso, confirmar la duración y verificar si requiere entrega acelerada o intérprete.",
+        "Hable sin costo con nuestro equipo para revisar su caso, confirmar el formato de sesión, conocer los honorarios y planes de pago, y verificar si requiere entrega acelerada.",
       s2Num: "02 · PASO DOS",
       s2Title: "Sesión de Evaluación Clínica",
       s2Body:
@@ -1426,7 +1441,7 @@ export const I18N_DICTIONARIES = {
           "Comunicación fluida con nuestras profesionales desde la confirmación de ingreso hasta la entrega del informe—con evaluaciones en inglés, francés y criollo haitiano o intérpretes coordinados.",
         turnaroundTitle: "Opciones de entrega estándar y acelerada",
         turnaroundDesc:
-          "Plazos predecibles para peticiones habituales, además de programación prioritaria y preparación acelerada de informes para fechas límite urgentes de USCIS o corte de inmigración.",
+          "Plazos predecibles para peticiones de rutina, además de programación prioritaria y preparación acelerada de informes para fechas urgentes de USCIS o corte de inmigración, con planes de pago disponibles para clientes.",
       },
       jumpReferralBtn: "Enviar una Referencia de Abogado",
     },
@@ -1469,7 +1484,7 @@ export const I18N_DICTIONARIES = {
       items: [
         {
           q: "¿Cómo empiezo y qué ocurre durante la consulta telefónica gratuita?",
-          a: "Llámenos al (475) 277-2906 o envíe el breve formulario abajo. En su llamada gratuita de 15 minutos escuchamos sus objetivos, elegimos entre una sesión de 3 horas o 2 sesiones de 1 hora y 30 minutos cada una, revisamos honorarios y horarios, y confirmamos si necesita entrega acelerada.",
+          a: "Llámenos al (475) 277-2906 o envíe el breve formulario abajo. En su llamada gratuita de 15 minutos escuchamos sus objetivos, elegimos entre una sesión de 3 horas o 2 sesiones de 1 hora y 30 minutos cada una, revisamos honorarios, planes de pago y horarios, y confirmamos si necesita entrega acelerada.",
         },
         {
           q: "¿Puedo realizar mi evaluación psicológica de manera virtual?",
@@ -1491,6 +1506,10 @@ export const I18N_DICTIONARIES = {
           q: "¿Qué idiomas ofrece su equipo y cómo funciona el español?",
           a: "Nuestras clínicas realizan evaluaciones directamente en inglés, francés y criollo haitiano. Para evaluaciones en español y otros idiomas, coordinamos con gusto un intérprete profesional calificado para que usted se exprese con total seguridad.",
         },
+        {
+          q: "¿Ofrecen planes de pago para las evaluaciones psicológicas?",
+          a: "Sí. Sabemos que las evaluaciones de inmigración suelen coincidir con gastos legales y familiares, por lo que ofrecemos planes de pago para facilitar el proceso. Durante su llamada gratuita de 15 minutos, revisaremos los honorarios con total transparencia y las opciones de plan de pago antes de programar su cita.",
+        },
       ],
     },
     contact: {
@@ -1505,6 +1524,7 @@ export const I18N_DICTIONARIES = {
       cue1: "Consulta telefónica gratuita de 15 minutos sin compromiso",
       cue2: "Citas presenciales en Fairfield y por telesalud",
       cue3: "Evaluaciones en español coordinadas con intérprete profesional",
+      cue4: "Planes de pago disponibles para evaluaciones psicológicas",
       toggleClient: "Busco una evaluación",
       toggleAttorney: "Soy abogado de inmigración",
     },
