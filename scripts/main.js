@@ -7,13 +7,13 @@
 import {
   submitAttorneyReferral,
   submitConsultation,
-} from "./api-client.js?v=20261130d";
+} from "./api-client.js?v=20261130e";
 import {
   SUPPORTED_LANGUAGES,
   applyTranslations,
   getCurrentLanguage,
   getTranslation,
-} from "./i18n.js?v=20261130d";
+} from "./i18n.js?v=20261130e";
 
 const LANG_STORAGE_KEY = "carver_pathways_lang";
 const FOCUSABLE_SELECTOR =

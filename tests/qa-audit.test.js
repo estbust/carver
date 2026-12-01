@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130d", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130d", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130d", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261130e", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261130e", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261130e", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130d"));
-      assert.ok(html.includes("styles/main.css?v=20261130d"));
-      assert.ok(html.includes("scripts/main.js?v=20261130d"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130d"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130d"));
+      assert.ok(html.includes("styles/tokens.css?v=20261130e"));
+      assert.ok(html.includes("styles/main.css?v=20261130e"));
+      assert.ok(html.includes("scripts/main.js?v=20261130e"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261130e"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261130e"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130d" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130e" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130d" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130e" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130d" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130e" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -224,11 +224,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130d with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130e with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130d",
+        path: "/images/carver-logo.webp?v=20261130e",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1181,19 +1181,34 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.ok(initEvalFn.includes(`document.querySelectorAll("[data-jump-eval]")`));
       assert.ok(initEvalFn.includes("activateEvaluation(evalKey);"));
     });
-    it("verifies Section 11 (#location) placement, .surface-tint CSS, Google Maps embed <iframe>, and external Maps link", () => {
-      const contactIdx = html.indexOf(`id="contact"`);
+    it("verifies Section 10 (#location) & Section 11 (#contact) bottom-section CRO reorder, surface alternation, .contact-info-pane contrast, Google Maps embed <iframe>, and external Maps link", () => {
+      const ourTeamIdx = html.indexOf(`id="our-team"`);
+      const faqIdx = html.indexOf(`id="faq"`);
       const locationIdx = html.indexOf(`id="location"`);
+      const contactIdx = html.indexOf(`id="contact"`);
       const footerIdx = html.indexOf(`<footer class="site-footer"`);
-      assert.ok(contactIdx !== -1 && locationIdx !== -1 && footerIdx !== -1);
-      assert.ok(contactIdx < locationIdx && locationIdx < footerIdx, "#location must be placed after #contact and before <footer>");
+      assert.ok(
+        ourTeamIdx !== -1 && faqIdx !== -1 && locationIdx !== -1 && contactIdx !== -1 && footerIdx !== -1,
+        "Missing bottom sections or footer"
+      );
+      assert.ok(
+        ourTeamIdx < faqIdx && faqIdx < locationIdx && locationIdx < contactIdx && contactIdx < footerIdx,
+        "Sections must flow our-team -> faq -> location -> contact -> site-footer"
+      );
+
+      assert.match(html, /<section[^>]*class="[^"]*\bsurface-canvas\b[^"]*"[^>]*id="our-team"/);
+      assert.match(html, /<section[^>]*class="[^"]*\bsurface-parchment\b[^"]*"[^>]*id="faq"/);
 
       const locationMatch = html.match(/<section[^>]*id="location"[\s\S]*?<\/section>/);
       assert.ok(locationMatch, "Missing #location section");
       const locationHtml = locationMatch[0];
 
-      assert.match(locationHtml, /<section[^>]*class="[^"]*\bsurface-tint\b[^"]*"[^>]*id="location"/);
+      assert.match(locationHtml, /<section[^>]*class="[^"]*\bsurface-canvas\b[^"]*"[^>]*id="location"/);
+      assert.match(html, /<section[^>]*class="[^"]*\bsurface-tint\b[^"]*"[^>]*id="contact"/);
+      assert.match(mainCss, /\.surface-canvas\s*\{\s*background-color:\s*var\(--bg-canvas\);\s*\}/);
       assert.match(mainCss, /\.surface-parchment,\s*\.surface-tint\s*\{\s*background-color:\s*var\(--bg-surface\);\s*\}/);
+      assert.match(mainCss, /\.contact-info-pane\s*\{[^}]*background-color:\s*var\(--bg-canvas\);/);
+      assert.match(locationHtml, /<a[^>]*href="#contact"[^>]*data-i18n="location\.bookBtn"/);
 
       assert.ok(locationHtml.includes("Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825, USA"));
       assert.ok(html.includes("Riverview Plaza, 501 Kings Hwy E, Fairfield, CT 06825"));
