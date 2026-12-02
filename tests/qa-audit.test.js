@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261201c", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261201c", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261201c", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261201c", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261201c", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261201d", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261201d", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261201d", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261201d", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261201d", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261201c"));
-      assert.ok(html.includes("styles/main.css?v=20261201c"));
-      assert.ok(html.includes("scripts/main.js?v=20261201c"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261201c"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261201c"));
+      assert.ok(html.includes("styles/tokens.css?v=20261201d"));
+      assert.ok(html.includes("styles/main.css?v=20261201d"));
+      assert.ok(html.includes("scripts/main.js?v=20261201d"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261201d"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261201d"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261201c" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261201d" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261201c" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261201d" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261201c" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261201d" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -240,11 +240,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.equal(heroJpeg.bodyBuffer[2], 0xff, "Expected JPEG marker prefix 0xFF");
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261201c with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261201d with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261201c",
+        path: "/images/carver-logo.webp?v=20261201d",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1806,9 +1806,9 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
     });
 
-    it("verifies hero micki-picture.webp (4/3) vs #our-team founder micki-picture2.jpeg (4/5), zero inline styles, Open Graph metadata, 20261201c cache-bust, and editorial polish CSS", () => {
-      // Zero legacy 20261130i or 20261201a cache-bust remnants
-      for (const legacyToken of ["20261130i", "20261201a", "20261201b"]) {
+    it("verifies hero micki-picture.webp (4/3) vs #our-team founder micki-picture2.jpeg (4/5), zero inline styles, Open Graph metadata, 20261201d cache-bust, and editorial polish CSS", () => {
+      // Zero legacy 20261130i, 20261201a, 20261201b, or 20261201c cache-bust remnants
+      for (const legacyToken of ["20261130i", "20261201a", "20261201b", "20261201c"]) {
         assert.ok(!html.includes(legacyToken), `Legacy cache-bust ${legacyToken} must not remain in index.html`);
         assert.ok(!mainJs.includes(legacyToken), `Legacy cache-bust ${legacyToken} must not remain in scripts/main.js`);
         assert.ok(!i18nSrc.includes(legacyToken), `Legacy cache-bust ${legacyToken} must not remain in scripts/i18n.js`);
@@ -1905,6 +1905,62 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.ok(svgMatch, `Missing botanical SVG .${botanicalClass} in index.html`);
         const svgBlock = svgMatch[0];
         assert.ok(svgBlock.includes(`viewBox="0 0 368 320"`), `${botanicalClass} must use viewBox="0 0 368 320"`);
+        assert.ok(svgBlock.includes(`aria-hidden="true"`), `${botanicalClass} must use aria-hidden="true"`);
+        assert.ok(svgBlock.includes(`stroke-width="1.15"`), `${botanicalClass} must use stroke-width="1.15"`);
+        assert.ok(svgBlock.includes(`stroke-linecap="round"`), `${botanicalClass} must use stroke-linecap="round"`);
+        assert.ok(svgBlock.includes(`stroke-linejoin="round"`), `${botanicalClass} must use stroke-linejoin="round"`);
+        assert.ok(
+          /<g\s+stroke-width="0\.75"\s+opacity="0\.65">/.test(svgBlock),
+          `${botanicalClass} must include fine midrib veins (<g stroke-width="0.75" opacity="0.65">)`
+        );
+      }
+
+      // Expanded Sprig B companion botanicals across #process, #evaluations, #our-team, and #contact
+      assert.match(
+        mainCss,
+        /#process,\s*#evaluations,\s*#our-team,\s*#contact\s*\{\s*overflow:\s*hidden;\s*\}/
+      );
+      assert.match(
+        mainCss,
+        /#process\s+\.container,\s*#evaluations\s+\.container,\s*#our-team\s+\.container,\s*#contact\s+\.container\s*\{\s*position:\s*relative;\s*z-index:\s*1;\s*\}/
+      );
+      const sectionRuleMatch = mainCss.match(/\.section\s*\{[^}]+\}/);
+      assert.ok(sectionRuleMatch, "Missing base .section rule in styles/main.css");
+      assert.ok(!/overflow\s*:\s*hidden/.test(sectionRuleMatch[0]), ".section must not set overflow: hidden");
+      assert.ok(!/#why-it-matters[^{]*\{[^}]*overflow:\s*hidden/.test(mainCss), "#why-it-matters must not have overflow: hidden so .sticky-column stays sticky");
+      assert.ok(!/#faq[^{]*\{[^}]*overflow:\s*hidden/.test(mainCss), "#faq must not have overflow: hidden so .sticky-column stays sticky");
+
+      assert.match(
+        mainCss,
+        /\.botanical-process\s*\{[^}]*top:\s*6px;[^}]*left:\s*-14px;[^}]*width:\s*210px;/
+      );
+      assert.match(
+        mainCss,
+        /\.botanical-evaluations\s*\{[^}]*top:\s*8px;[^}]*right:\s*-14px;[^}]*width:\s*200px;[^}]*transform:\s*scaleX\(-1\);/
+      );
+      assert.match(
+        mainCss,
+        /\.botanical-team\s*\{[^}]*top:\s*8px;[^}]*right:\s*-14px;[^}]*width:\s*200px;[^}]*transform:\s*scaleX\(-1\);/
+      );
+      assert.match(
+        mainCss,
+        /\.botanical-contact\s*\{[^}]*top:\s*4px;[^}]*left:\s*-14px;[^}]*width:\s*200px;/
+      );
+
+      for (const [sectionId, botanicalClass] of [
+        ["process", "botanical-process"],
+        ["evaluations", "botanical-evaluations"],
+        ["our-team", "botanical-team"],
+        ["contact", "botanical-contact"],
+      ]) {
+        const secMatch = html.match(new RegExp(`<section[^>]*id="${sectionId}"[\\s\\S]*?<\\/section>`));
+        assert.ok(secMatch, `Missing #${sectionId} section`);
+        const svgMatch = secMatch[0].match(
+          new RegExp(`<svg[^>]*class="botanical-accent ${botanicalClass}"[^>]*>[\\s\\S]*?<\\/svg>`)
+        );
+        assert.ok(svgMatch, `Missing botanical SVG .${botanicalClass} inside #${sectionId}`);
+        const svgBlock = svgMatch[0];
+        assert.ok(svgBlock.includes(`viewBox="0 0 380 210"`), `${botanicalClass} must use viewBox="0 0 380 210"`);
         assert.ok(svgBlock.includes(`aria-hidden="true"`), `${botanicalClass} must use aria-hidden="true"`);
         assert.ok(svgBlock.includes(`stroke-width="1.15"`), `${botanicalClass} must use stroke-width="1.15"`);
         assert.ok(svgBlock.includes(`stroke-linecap="round"`), `${botanicalClass} must use stroke-linecap="round"`);

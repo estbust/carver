@@ -917,6 +917,91 @@ h4 {
   transform: scaleX(-1);
 }
 
+#process,
+#evaluations,
+#our-team,
+#contact {
+  overflow: hidden;
+}
+
+#process .container,
+#evaluations .container,
+#our-team .container,
+#contact .container {
+  position: relative;
+  z-index: 1;
+}
+
+.botanical-process {
+  top: 6px;
+  left: -14px;
+  width: 210px;
+  height: auto;
+  opacity: 0.065;
+}
+
+@media (min-width: 900px) {
+  .botanical-process {
+    width: 300px;
+    opacity: 0.09;
+    top: 12px;
+    left: -12px;
+  }
+}
+
+.botanical-evaluations {
+  top: 8px;
+  right: -14px;
+  width: 200px;
+  height: auto;
+  opacity: 0.065;
+  transform: scaleX(-1);
+}
+
+@media (min-width: 900px) {
+  .botanical-evaluations {
+    width: 320px;
+    opacity: 0.095;
+    top: 14px;
+    right: -10px;
+  }
+}
+
+.botanical-team {
+  top: 8px;
+  right: -14px;
+  width: 200px;
+  height: auto;
+  opacity: 0.065;
+  transform: scaleX(-1);
+}
+
+@media (min-width: 900px) {
+  .botanical-team {
+    width: 310px;
+    opacity: 0.09;
+    top: 14px;
+    right: -10px;
+  }
+}
+
+.botanical-contact {
+  top: 4px;
+  left: -14px;
+  width: 200px;
+  height: auto;
+  opacity: 0.065;
+}
+
+@media (min-width: 900px) {
+  .botanical-contact {
+    width: 290px;
+    opacity: 0.09;
+    top: 8px;
+    left: -10px;
+  }
+}
+
 .hero-grid {
   position: relative;
   z-index: 1;
