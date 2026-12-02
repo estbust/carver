@@ -1251,6 +1251,20 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.match(mainCss, /\.location-grid\s*\{/);
       assert.match(mainCss, /\.location-map-card\s*\{/);
       assert.match(mainCss, /\.location-map-iframe\s*\{/);
+
+      const footerMatch = html.match(/<footer class="site-footer"[\s\S]*?<\/footer>/);
+      assert.ok(footerMatch, "Missing <footer class=\"site-footer\">");
+      const quickLinksMatch = footerMatch[0].match(/data-i18n="footer\.colLinks"[\s\S]*?<\/ul>/);
+      assert.ok(quickLinksMatch, "Missing footer.colLinks Quick Links list");
+      const quickLinksHtml = quickLinksMatch[0];
+      const faqQuickLink = quickLinksHtml.match(/<a[^>]*href="#faq"[^>]*>/);
+      const locationQuickLink = quickLinksHtml.match(/<a[^>]*href="#location"[^>]*data-i18n="location\.navLabel"[^>]*>/);
+      const contactQuickLink = quickLinksHtml.match(/<a[^>]*href="#contact"[^>]*data-i18n="nav\.cta"[^>]*>/);
+      assert.ok(faqQuickLink && locationQuickLink && contactQuickLink, "Missing #faq, #location (location.navLabel), or #contact (nav.cta) in Footer Quick Links");
+      assert.ok(
+        faqQuickLink.index < locationQuickLink.index && locationQuickLink.index < contactQuickLink.index,
+        "Footer Quick Links must flow #faq -> #location (location.navLabel) -> #contact (nav.cta)"
+      );
     });
 
     it("verifies restored editorial hero preserves full var(--text-h1) typography without max-height shrinking and keeps .hero-floating-badge in static flow", () => {
