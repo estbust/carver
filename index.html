@@ -11,9 +11,20 @@
       content="Trauma-informed, clinically rigorous psychological evaluations for Extreme Hardship, Asylum, VAWA, U-Visa, and T-Visa immigration cases in Fairfield, CT and virtually."
     />
     <meta name="theme-color" content="#FAF7F2" />
-    <link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130i" />
-    <link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130i" />
-    <link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130i" />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:title"
+      content="Carver Pathways Evaluations | Immigration Psychological Evaluations (Fairfield, CT &amp; Virtual)"
+    />
+    <meta
+      property="og:description"
+      content="Trauma-informed, clinically rigorous psychological evaluations for Extreme Hardship, Asylum, VAWA, U-Visa, and T-Visa immigration cases in Fairfield, CT and virtually."
+    />
+    <meta property="og:image" content="images/micki-picture2.jpeg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261201a" />
+    <link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261201a" />
+    <link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261201a" />
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,8 +33,8 @@
       rel="stylesheet"
     />
 
-    <link rel="stylesheet" href="styles/tokens.css?v=20261130i" />
-    <link rel="stylesheet" href="styles/main.css?v=20261130i" />
+    <link rel="stylesheet" href="styles/tokens.css?v=20261201a" />
+    <link rel="stylesheet" href="styles/main.css?v=20261201a" />
   </head>
   <body>
     <a class="skip-link" href="#main-content" data-i18n="a11y.skipToMain">
@@ -230,12 +241,13 @@
             <div class="hero-frame-backdrop">
               <div class="portrait-frame">
                 <img
-                  src="images/micki-picture.webp"
+                  src="images/micki-picture2.jpeg"
                   alt="Micki Carver, LCSW — Founder & Lead Clinical Evaluator at Carver Pathways Evaluations"
-                  width="750"
-                  height="560"
+                  width="320"
+                  height="400"
                   loading="eager"
                   decoding="async"
+                  fetchpriority="high"
                 />
               </div>
               <div class="hero-portrait-caption">
@@ -826,6 +838,14 @@
            Section 7: For Immigration Attorneys (Sanctuary Pine #182E29)
            ================================================================== -->
       <section class="section surface-dark" id="for-attorneys">
+        <!-- Delicate mirrored botanical accent -->
+        <svg class="botanical-accent botanical-attorneys" viewBox="0 0 280 280" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M40 260C76 202 122 146 196 76" />
+          <path d="M98 188C84 156 96 122 122 108C132 136 122 168 98 188Z" />
+          <path d="M138 148C168 140 198 152 212 178C184 186 156 174 138 148Z" />
+          <path d="M164 108C144 82 152 52 176 38C188 64 182 90 164 108Z" />
+        </svg>
+
         <div class="container attorney-grid">
           <div class="reveal">
             <p class="eyebrow" data-i18n="attorneys.eyebrow">FOR IMMIGRATION ATTORNEYS</p>
@@ -833,7 +853,7 @@
               <span data-i18n="attorneys.titleStart">Court-ready evaluations</span>
               <em data-i18n="attorneys.titleAccent">your legal team can rely on.</em>
             </h2>
-            <p class="lead-text" style="margin-top: 16px;" data-i18n="attorneys.subtitle">
+            <p class="lead-text attorney-subtitle" data-i18n="attorneys.subtitle">
               We partner directly with immigration law firms across Connecticut to deliver thorough, defensible clinical evaluations—in person in Fairfield or via telehealth—on schedule.
             </p>
 
@@ -881,7 +901,7 @@
             </ul>
 
             <div class="attorney-direct-box">
-              <strong style="color: var(--text-on-dark);" data-i18n="attorneys.directTitle">
+              <strong class="attorney-direct-title" data-i18n="attorneys.directTitle">
                 Prefer direct firm-to-clinician outreach?
               </strong>
               <div class="attorney-direct-actions">
@@ -1018,7 +1038,7 @@
             </div>
 
             <div>
-              <h3 class="h2-section" style="font-size: clamp(1.7rem, 2.5vw, 2.25rem);" data-i18n="team.mickiName">
+              <h3 class="h2-section founder-name" data-i18n="team.mickiName">
                 Micki Carver, LCSW
               </h3>
               <span class="founder-role" data-i18n="team.mickiRole">
@@ -1120,12 +1140,12 @@
               <span data-i18n="faq.titleStart">Clear answers before</span>
               <em data-i18n="faq.titleAccent">your first step.</em>
             </h2>
-            <p class="body-copy" style="margin-top: 14px;" data-i18n="faq.subtitle">
+            <p class="body-copy faq-subtitle" data-i18n="faq.subtitle">
               Everything we share during your consultation is confidential and free of pressure.
             </p>
 
             <div class="faq-support-card">
-              <h3 class="h3-card" style="font-size: 1.25rem; margin-bottom: 6px;" data-i18n="faq.supportTitle">
+              <h3 class="h3-card faq-support-title" data-i18n="faq.supportTitle">
                 Still have a question?
               </h3>
               <p data-i18n="faq.supportBody">
@@ -1791,10 +1811,10 @@
                     <span class="field-error" data-error-for="courtDeadline" role="alert"></span>
                   </div>
 
-                  <div class="form-field" style="justify-content: flex-end;">
-                    <label class="checkbox-row" for="contactAttExpedited" style="border-color: var(--border-subtle); background-color: var(--bg-canvas);">
+                  <div class="form-field form-field-end">
+                    <label class="checkbox-row checkbox-row-light" for="contactAttExpedited">
                       <input type="checkbox" id="contactAttExpedited" name="expeditedRequested" />
-                      <span style="color: var(--text-primary);" data-i18n="forms.attorney.expeditedLabel">
+                      <span data-i18n="forms.attorney.expeditedLabel">
                         Expedited turnaround requested
                       </span>
                     </label>
@@ -2011,6 +2031,6 @@
       </div>
     </div>
 
-    <script type="module" src="scripts/main.js?v=20261130i"></script>
+    <script type="module" src="scripts/main.js?v=20261201a"></script>
   </body>
 </html>

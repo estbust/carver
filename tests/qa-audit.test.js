@@ -170,11 +170,11 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       }
 
       for (const [reqPath, expectedMime, expectedCache] of [
-        ["/styles/tokens.css?v=20261130i", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/styles/main.css?v=20261130i", "text/css; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/main.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/i18n.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
-        ["/scripts/api-client.js?v=20261130i", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/styles/tokens.css?v=20261201a", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/styles/main.css?v=20261201a", "text/css; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/main.js?v=20261201a", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/i18n.js?v=20261201a", "application/javascript; charset=utf-8", "public, max-age=3600"],
+        ["/scripts/api-client.js?v=20261201a", "application/javascript; charset=utf-8", "public, max-age=3600"],
       ]) {
         const res = await requestRaw({ port, method: "GET", path: reqPath });
         assert.equal(res.statusCode, 200, `Expected 200 for ${reqPath}`);
@@ -182,23 +182,23 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.headers["cache-control"], expectedCache);
         assert.ok(res.bodyBuffer.length > 0);
       }
-      assert.ok(html.includes("styles/tokens.css?v=20261130i"));
-      assert.ok(html.includes("styles/main.css?v=20261130i"));
-      assert.ok(html.includes("scripts/main.js?v=20261130i"));
-      assert.ok(mainJs.includes("./api-client.js?v=20261130i"));
-      assert.ok(mainJs.includes("./i18n.js?v=20261130i"));
+      assert.ok(html.includes("styles/tokens.css?v=20261201a"));
+      assert.ok(html.includes("styles/main.css?v=20261201a"));
+      assert.ok(html.includes("scripts/main.js?v=20261201a"));
+      assert.ok(mainJs.includes("./api-client.js?v=20261201a"));
+      assert.ok(mainJs.includes("./i18n.js?v=20261201a"));
       assert.ok(
         html.includes(
-          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261130i" />'
+          '<link rel="icon" type="image/webp" sizes="523x509" href="images/carver-logo.webp?v=20261201a" />'
         )
       );
       assert.ok(
         html.includes(
-          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261130i" />'
+          '<link rel="shortcut icon" type="image/webp" href="images/carver-logo.webp?v=20261201a" />'
         )
       );
       assert.ok(
-        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261130i" />')
+        html.includes('<link rel="apple-touch-icon" href="images/carver-logo.webp?v=20261201a" />')
       );
 
       const headRes = await requestRaw({ port, method: "HEAD", path: "/index.html" });
@@ -207,7 +207,7 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
       assert.ok(Number(headRes.headers["content-length"]) > 0);
     });
 
-    it("serves all 4 real WebP assets with HTTP 200 and valid RIFF/WEBP headers", async () => {
+    it("serves all 4 real WebP assets and hero JPEG portrait (micki-picture2.jpeg) with HTTP 200, valid headers, and magic bytes", async () => {
       const assets = [
         "/images/carver-logo.webp",
         "/images/micki-picture.webp",
@@ -222,13 +222,29 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
         assert.equal(res.bodyBuffer.subarray(0, 4).toString("ascii"), "RIFF");
         assert.equal(res.bodyBuffer.subarray(8, 12).toString("ascii"), "WEBP");
       }
+
+      const heroJpeg = await requestRaw({
+        port,
+        method: "GET",
+        path: "/images/micki-picture2.jpeg",
+      });
+      assert.equal(heroJpeg.statusCode, 200, "Expected 200 for /images/micki-picture2.jpeg");
+      assert.equal(heroJpeg.headers["content-type"], "image/jpeg");
+      assert.equal(heroJpeg.headers["cache-control"], "public, max-age=3600");
+      assert.equal(heroJpeg.headers["x-content-type-options"], "nosniff");
+      assert.equal(heroJpeg.headers["x-frame-options"], "SAMEORIGIN");
+      assert.equal(heroJpeg.headers["referrer-policy"], "strict-origin-when-cross-origin");
+      assert.ok(heroJpeg.bodyBuffer.length > 3, "Expected non-empty JPEG payload");
+      assert.equal(heroJpeg.bodyBuffer[0], 0xff, "Expected JPEG SOI byte 0xFF");
+      assert.equal(heroJpeg.bodyBuffer[1], 0xd8, "Expected JPEG SOI byte 0xD8");
+      assert.equal(heroJpeg.bodyBuffer[2], 0xff, "Expected JPEG marker prefix 0xFF");
     });
 
-    it("serves /favicon.ico and /images/carver-logo.webp?v=20261130i with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
+    it("serves /favicon.ico and /images/carver-logo.webp?v=20261201a with HTTP 200, image/webp, RIFF/WEBP bytes, and security headers", async () => {
       const logoRes = await requestRaw({
         port,
         method: "GET",
-        path: "/images/carver-logo.webp?v=20261130i",
+        path: "/images/carver-logo.webp?v=20261201a",
       });
       assert.equal(logoRes.statusCode, 200);
       assert.equal(logoRes.headers["content-type"], "image/webp");
@@ -1774,6 +1790,111 @@ describe("Carver Pathways Evaluations — QA Audit Suite", () => {
           assert.match(val, paymentTerms[lang], `${lang}.${key} must mention payment plans`);
         }
       }
+    });
+
+    it("verifies hero micki-picture2.jpeg (4/5) vs #our-team micki-picture.webp (4/3), zero inline styles, Open Graph metadata, 20261201a cache-bust, and editorial polish CSS", () => {
+      // Zero legacy 20261130i cache-bust remnants
+      assert.ok(!html.includes("20261130i"), "Legacy cache-bust 20261130i must not remain in index.html");
+      assert.ok(!mainJs.includes("20261130i"), "Legacy cache-bust 20261130i must not remain in scripts/main.js");
+      assert.ok(!i18nSrc.includes("20261130i"), "Legacy cache-bust 20261130i must not remain in scripts/i18n.js");
+      assert.ok(!apiClientSrc.includes("20261130i"), "Legacy cache-bust 20261130i must not remain in scripts/api-client.js");
+
+      // Hero portrait separation (images/micki-picture2.jpeg, 320x400, 4/5, max-width: 380px, object-position: center 20%)
+      const heroSectionMatch = html.match(/<section[^>]*id="top"[\s\S]*?<\/section>/);
+      assert.ok(heroSectionMatch, "Missing #top hero section");
+      const heroHtml = heroSectionMatch[0];
+      assert.match(
+        heroHtml,
+        /<div class="hero-visual">[\s\S]*?<img[^>]*src="images\/micki-picture2\.jpeg"[^>]*width="320"[^>]*height="400"[^>]*fetchpriority="high"/
+      );
+      assert.ok(!heroHtml.includes("micki-picture.webp"), "Hero must not reference studio micki-picture.webp");
+
+      assert.match(mainCss, /\.hero-visual\s*\{[^}]*max-width:\s*380px;/);
+      assert.match(mainCss, /\.hero-visual\s+\.portrait-frame\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*5;/);
+      assert.match(mainCss, /\.hero-visual\s+\.portrait-frame\s+img\s*\{[^}]*object-position:\s*center\s+20%;/);
+
+      // #our-team keeps 4/3 studio portraits (micki-picture.webp, leyla-picture.webp, nikeya-picture.webp)
+      const teamSectionMatch = html.match(/<section[^>]*id="our-team"[\s\S]*?<\/section>/);
+      assert.ok(teamSectionMatch, "Missing #our-team section");
+      const teamHtml = teamSectionMatch[0];
+      assert.match(
+        teamHtml,
+        /<img[^>]*src="images\/micki-picture\.webp"[^>]*width="750"[^>]*height="560"/
+      );
+      assert.ok(teamHtml.includes("images/leyla-picture.webp"));
+      assert.ok(teamHtml.includes("images/nikeya-picture.webp"));
+      assert.ok(!teamHtml.includes("micki-picture2.jpeg"), "#our-team must keep studio micki-picture.webp");
+      assert.match(mainCss, /\.portrait-frame\s*\{[^}]*aspect-ratio:\s*4\s*\/\s*3;/);
+
+      // Zero inline style="..." attributes in index.html
+      assert.ok(!/\sstyle\s*=\s*["']/i.test(html), "index.html must contain zero inline style attributes");
+
+      // Open Graph & Twitter Card metadata
+      assert.match(html, /<meta\s+property="og:type"\s+content="website"\s*\/>/);
+      assert.match(html, /<meta\s+property="og:title"\s+content="Carver Pathways Evaluations[^"]+"\s*\/>/);
+      assert.match(html, /<meta\s+property="og:description"\s+content="[^"]+"\s*\/>/);
+      assert.match(html, /<meta\s+property="og:image"\s+content="images\/micki-picture2\.jpeg"\s*\/>/);
+      assert.match(html, /<meta\s+name="twitter:card"\s+content="summary_large_image"\s*\/>/);
+
+      // Scrolled compact header (82px header & 62px .brand-badge on >=768px)
+      assert.match(
+        mainCss,
+        /@media\s*\(min-width:\s*768px\)\s*\{[\s\S]*?\.site-header\.is-scrolled\s*\{\s*height:\s*82px;\s*\}/
+      );
+      assert.match(
+        mainCss,
+        /@media\s*\(min-width:\s*768px\)\s*\{\s*\.site-header\.is-scrolled\s+\.brand-badge\s*\{[^}]*width:\s*62px;[^}]*height:\s*62px;/
+      );
+
+      // Editorial polish rules
+      assert.match(mainCss, /\.eyebrow::before\s*\{[^}]*content:\s*"";[^}]*width:\s*20px;[^}]*height:\s*1px;/);
+      assert.match(mainCss, /\.botanical-attorneys\s*\{/);
+      assert.match(html, /<svg[^>]*class="botanical-accent botanical-attorneys"/);
+      assert.match(
+        mainCss,
+        /\.contact-method-item\s*\{[^}]*background-color:\s*transparent;[^}]*border:\s*0;[^}]*border-bottom:\s*1px\s+solid\s+var\(--border-subtle\);/
+      );
+      assert.match(
+        mainCss,
+        /a\.contact-method-item:hover\s*\{[^}]*background-color:\s*var\(--bg-surface\);[^}]*border-bottom-color:\s*var\(--border-strong\);/
+      );
+      assert.match(
+        mainCss,
+        /\.location-map-iframe\s*\{[^}]*filter:\s*saturate\(0\.86\)\s*sepia\(0\.08\)\s*contrast\(0\.98\);/
+      );
+      assert.match(
+        mainCss,
+        /\.location-map-frame\.is-interactive\s+\.location-map-iframe\s*\{\s*filter:\s*none;\s*\}/
+      );
+      assert.match(
+        mainCss,
+        /\.form-select\s*\{[^}]*appearance:\s*none;[^}]*data:image\/svg\+xml[^}]*padding-right:\s*42px;/
+      );
+      assert.match(
+        mainCss,
+        /\.checkbox-row-light\s*\{[^}]*border-color:\s*var\(--border-subtle\);[^}]*background-color:\s*var\(--bg-canvas\);/
+      );
+      assert.match(mainCss, /\.checkbox-row-light\s+span\s*\{\s*color:\s*var\(--text-primary\);\s*\}/);
+      assert.match(
+        mainCss,
+        /\.checkbox-row-light\s+input\[type="checkbox"\]\s*\{\s*accent-color:\s*var\(--brand-primary\);\s*\}/
+      );
+      assert.match(mainCss, /\.expedited-callout\s*\{[^}]*border-left:\s*4px\s+solid\s+var\(--brand-accent\);/);
+      assert.match(
+        mainCss,
+        /@media\s*\(min-width:\s*900px\)\s*\{\s*\.eval-trigger\[aria-expanded="true"\]::after\s*\{/
+      );
+
+      // calmRevealFade & prefers-reduced-motion guard
+      assert.match(mainCss, /@keyframes\s+calmRevealFade\s*\{/);
+      assert.match(
+        mainCss,
+        /\.eval-panel:not\(\[hidden\]\),\s*\.form-grid:not\(\[hidden\]\),\s*\.form-field\[id\]:not\(\[hidden\]\)\s*\{\s*animation:\s*calmRevealFade/
+      );
+      assert.match(
+        mainCss,
+        /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[\s\S]*?\.eval-panel:not\(\[hidden\]\),\s*\.form-grid:not\(\[hidden\]\),\s*\.form-field\[id\]:not\(\[hidden\]\)\s*\{\s*animation:\s*none;\s*\}/
+      );
     });
   });
 

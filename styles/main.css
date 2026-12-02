@@ -199,7 +199,7 @@ h4 {
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 0 0 14px;
   font-family: var(--font-sans);
   font-size: var(--text-eyebrow);
@@ -208,6 +208,15 @@ h4 {
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--brand-accent);
+}
+
+.eyebrow::before {
+  content: "";
+  width: 20px;
+  height: 1px;
+  background-color: currentColor;
+  opacity: 0.55;
+  flex-shrink: 0;
 }
 
 .surface-dark .eyebrow {
@@ -380,13 +389,18 @@ h4 {
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid transparent;
-  transition: border-color var(--duration-fast) var(--ease-calm),
+  transition: height var(--duration-fast) var(--ease-calm),
+    border-color var(--duration-fast) var(--ease-calm),
     background-color var(--duration-fast) var(--ease-calm);
 }
 
 @media (min-width: 768px) {
   .site-header {
     height: var(--header-height);
+  }
+
+  .site-header.is-scrolled {
+    height: 82px;
   }
 }
 
@@ -467,6 +481,9 @@ h4 {
   padding: 0;
   border-radius: 12px;
   box-shadow: 0 2px 10px rgba(28, 36, 34, 0.08);
+  transition: width var(--duration-fast) var(--ease-calm),
+    height var(--duration-fast) var(--ease-calm),
+    border-radius var(--duration-fast) var(--ease-calm);
 }
 
 .site-header .brand-badge img {
@@ -491,6 +508,14 @@ h4 {
     height: 94px;
     padding: 0;
     border-radius: 14px;
+  }
+}
+
+@media (min-width: 768px) {
+  .site-header.is-scrolled .brand-badge {
+    width: 62px;
+    height: 62px;
+    border-radius: 12px;
   }
 }
 
@@ -873,6 +898,15 @@ h4 {
   opacity: 0.14;
 }
 
+.botanical-attorneys {
+  left: -20px;
+  bottom: -16px;
+  width: 260px;
+  height: auto;
+  color: var(--brand-accent-light);
+  opacity: 0.08;
+}
+
 .hero-grid {
   position: relative;
   z-index: 1;
@@ -943,7 +977,7 @@ h4 {
 /* Hero Visual Column & Portrait Warm Integration */
 .hero-visual {
   position: relative;
-  max-width: 540px;
+  max-width: 380px;
   width: 100%;
   margin-inline: auto;
 }
@@ -967,6 +1001,10 @@ h4 {
   border: 1px solid var(--border-subtle);
 }
 
+.hero-visual .portrait-frame {
+  aspect-ratio: 4 / 5;
+}
+
 /* Subtle warm-paper integration so bright studio portraits feel grounded in #FAF7F2 */
 .portrait-frame::after {
   content: "";
@@ -986,12 +1024,31 @@ h4 {
   box-shadow: inset 0 0 0 1px rgba(227, 221, 210, 0.55);
 }
 
+.hero-visual .portrait-frame::after {
+  background: radial-gradient(
+      circle at 50% 38%,
+      rgba(250, 247, 242, 0) 62%,
+      rgba(242, 236, 225, 0.22) 100%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(250, 247, 242, 0.03),
+      rgba(242, 236, 225, 0.08)
+    );
+  box-shadow: inset 0 0 0 1px rgba(227, 221, 210, 0.45);
+}
+
 .portrait-frame img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 15%;
   filter: sepia(0.05) saturate(0.96) contrast(1.01);
+}
+
+.hero-visual .portrait-frame img {
+  object-position: center 20%;
+  filter: saturate(0.95) contrast(1.02);
 }
 
 .hero-portrait-caption {
@@ -1017,9 +1074,10 @@ h4 {
   margin-top: 16px;
   padding: 12px 18px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-card);
+  background-color: var(--bg-surface);
   border: 1px solid var(--border-subtle);
-  box-shadow: var(--shadow-card);
+  border-left: 3px solid var(--brand-primary);
+  box-shadow: none;
   font-size: 0.875rem;
   font-weight: 500;
   color: var(--text-primary);
@@ -1179,6 +1237,10 @@ h4 {
   margin-bottom: 48px;
 }
 
+.section-header-centered .eyebrow {
+  justify-content: center;
+}
+
 .section-header-centered .lead-text {
   margin-inline: auto;
   margin-top: 14px;
@@ -1264,8 +1326,10 @@ h4 {
   margin-top: 32px;
   padding: 18px 24px;
   border-radius: var(--radius-md);
-  background-color: var(--bg-card);
+  background-color: var(--bg-canvas);
   border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--brand-accent);
+  box-shadow: var(--shadow-card);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1496,14 +1560,41 @@ h4 {
   }
 }
 
+@media (min-width: 900px) {
+  .eval-trigger[aria-expanded="true"]::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--brand-accent);
+    border-top: 1.5px solid var(--brand-accent);
+    transform: rotate(45deg);
+    flex-shrink: 0;
+    margin-right: 2px;
+  }
+}
+
 /* ==========================================================================
    Section 7: For Immigration Attorneys (High-Contrast Sanctuary Pine)
    ========================================================================== */
+#for-attorneys {
+  overflow: hidden;
+}
+
 .attorney-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 1fr;
   gap: 40px;
   align-items: start;
+}
+
+.attorney-subtitle {
+  margin-top: 16px;
+}
+
+.attorney-direct-title {
+  color: var(--text-on-dark);
 }
 
 @media (min-width: 980px) {
@@ -1708,6 +1799,10 @@ h4 {
   border-radius: calc(var(--radius-lg) + 2px);
 }
 
+.founder-name {
+  font-size: clamp(1.7rem, 2.5vw, 2.25rem);
+}
+
 .founder-role {
   display: block;
   margin-top: 6px;
@@ -1719,7 +1814,7 @@ h4 {
 .founder-quote {
   margin: 20px 0;
   padding: 16px 20px;
-  border-left: 3px solid var(--brand-primary);
+  border-left: 3px solid var(--brand-accent);
   background-color: var(--bg-canvas);
   border-radius: 0 var(--radius-md) var(--radius-md) 0;
   font-family: var(--font-serif);
@@ -1760,6 +1855,7 @@ h4 {
   display: grid;
   grid-template-columns: 1fr;
   gap: 24px;
+  align-items: stretch;
 }
 
 @media (min-width: 768px) {
@@ -1822,12 +1918,21 @@ h4 {
   }
 }
 
+.faq-subtitle {
+  margin-top: 14px;
+}
+
 .faq-support-card {
   margin-top: 24px;
   padding: 22px;
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+}
+
+.faq-support-title {
+  font-size: 1.25rem;
+  margin-bottom: 6px;
 }
 
 .faq-support-card p {
@@ -1845,8 +1950,15 @@ h4 {
 .faq-item {
   background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
+  border-left: 3px solid transparent;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-card);
+  transition: border-color var(--duration-fast) var(--ease-calm);
+}
+
+.faq-item:has(.faq-trigger[aria-expanded="true"]) {
+  border-color: var(--border-strong);
+  border-left: 3px solid var(--brand-primary);
 }
 
 .faq-trigger {
@@ -1945,7 +2057,7 @@ h4 {
 .contact-methods {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 4px;
   margin-top: 26px;
 }
 
@@ -1953,20 +2065,21 @@ h4 {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 14px 16px;
+  padding: 14px 10px;
   min-height: 58px;
-  border-radius: var(--radius-md);
-  background-color: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background-color: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
   text-decoration: none;
   color: var(--text-primary);
-  transition: border-color var(--duration-fast) var(--ease-calm),
-    transform var(--duration-fast) var(--ease-calm);
+  transition: background-color var(--duration-fast) var(--ease-calm),
+    border-color var(--duration-fast) var(--ease-calm);
 }
 
 a.contact-method-item:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-1px);
+  background-color: var(--bg-surface);
+  border-bottom-color: var(--border-strong);
 }
 
 .contact-method-label {
@@ -2091,6 +2204,27 @@ a.contact-method-item:hover {
   display: none;
 }
 
+.form-field-end {
+  justify-content: flex-end;
+}
+
+@keyframes calmRevealFade {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.eval-panel:not([hidden]),
+.form-grid:not([hidden]),
+.form-field[id]:not([hidden]) {
+  animation: calmRevealFade var(--duration-fast) var(--ease-calm) both;
+}
+
 .form-field-full {
   grid-column: 1 / -1;
 }
@@ -2148,6 +2282,16 @@ a.contact-method-item:hover {
 .form-textarea {
   min-height: 88px;
   resize: vertical;
+}
+
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231E3A34' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 16px;
+  padding-right: 42px;
 }
 
 .form-input:hover,
@@ -2233,6 +2377,19 @@ a.contact-method-item:hover {
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--text-on-dark);
+}
+
+.checkbox-row-light {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-canvas);
+}
+
+.checkbox-row-light span {
+  color: var(--text-primary);
+}
+
+.checkbox-row-light input[type="checkbox"] {
+  accent-color: var(--brand-primary);
 }
 
 /* Mandatory HIPAA Privacy Notice */
@@ -2439,6 +2596,14 @@ a.contact-method-item:hover {
   width: 100%;
   height: 320px;
   border: 0;
+  filter: saturate(0.86) sepia(0.08) contrast(0.98);
+  transition: filter var(--duration-base) var(--ease-calm);
+}
+
+.location-map-iframe:hover,
+.location-map-frame:hover .location-map-iframe,
+.location-map-frame.is-interactive .location-map-iframe {
+  filter: none;
 }
 
 @media (min-width: 768px) {
@@ -2768,6 +2933,12 @@ a.contact-method-item:hover {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .eval-panel:not([hidden]),
+  .form-grid:not([hidden]),
+  .form-field[id]:not([hidden]) {
+    animation: none;
   }
 
   *,
